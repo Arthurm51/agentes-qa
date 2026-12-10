@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="agentes-qa-painel" content="1">
+<title>Painel QA</title>
+<!--
+  PAINEL DE QA. Este arquivo é fixo: só mostra o que está em qa/dados.js.
+  Não edite aqui nem no dados.js: peça a alteração ao agente.
+-->
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--tx2:#5b6474;--bd:#e3e6eb;--ac:#2f5fd0;--ac-bg:#e8eefc;
+--alta:#b42318;--alta-bg:#fdecea;--media:#8a5300;--media-bg:#fff4dc;--baixa:#3d5a40;--baixa-bg:#e9f4ea;--campo:#fff;--campo-bd:#cfd4dc;--suave:#f7f8fb;--n-bg:#e9ecf1;--ac-tx:#fff;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px;font-weight:600}
+h2{font-size:17px;margin:24px 0 12px;font-weight:600}
+.meta{color:var(--tx2);font-size:14px}
+header{display:flex;align-items:center;gap:14px}
+header>div{min-width:0}
+#logo{display:block;max-height:56px;max-width:160px;flex:none;border-radius:10px}
+button,select,input{font:inherit;color:var(--tx);background:var(--campo);border:1px solid var(--campo-bd);border-radius:8px;padding:8px 12px}
+::placeholder{color:var(--tx2);opacity:1}
+button{cursor:pointer}
+button:hover{filter:brightness(.96)}
+button.primary{background:var(--ac);border-color:var(--ac);color:var(--ac-tx)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--bd);margin:18px 0 16px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;color:var(--tx2)}
+.tabs button[aria-selected=true]{color:var(--ac);border-bottom-color:var(--ac);font-weight:600}
+.n{display:inline-block;min-width:22px;padding:0 7px;margin-left:6px;border-radius:999px;background:var(--n-bg);color:var(--tx2);font-size:12px;font-weight:600;text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bar input{flex:1 1 220px;min-width:0}
+.card{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--bd);border-radius:var(--r);margin-bottom:12px;overflow-wrap:anywhere}
+.card.Alta,.card.Crítica{border-left-color:var(--alta)}.card.Média{border-left-color:#d08a00}.card.Baixa{border-left-color:#6b9a6f}
+.card>summary,.card>.body{padding:12px 16px}
+.card>summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:center;list-style:none}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary::before{content:"▸";color:var(--tx2)}
+.card[open]>summary::before{content:"▾"}
+details.card>.body{border-top:1px solid var(--bd)}
+.alvo{box-shadow:0 0 0 2px var(--ac)}
+.cid{font-weight:700}
+.tit{flex:1 1 200px}
+.tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#f1f2f4;color:#374151;white-space:nowrap}
+.tag.Alta,.tag.Crítica{background:var(--alta-bg);color:var(--alta)}.tag.Média{background:var(--media-bg);color:var(--media)}.tag.Baixa{background:var(--baixa-bg);color:var(--baixa)}
+.tag.tipo{background:var(--ac-bg);color:#24438f}
+.lbl{font-size:12px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.03em;margin-top:12px}
+.body>.lbl:first-child{margin-top:0}
+.txt{white-space:pre-wrap}
+.q{background:var(--suave);border-radius:8px;padding:8px 10px;margin-top:3px;white-space:pre-wrap}
+pre{background:var(--suave);border-radius:8px;padding:10px;overflow:auto;font-size:13px;margin:3px 0}
+ul{margin:2px 0;padding-left:20px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:4px}
+th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--suave);font-size:12px;color:var(--tx2)}
+.sobre th{width:200px;font-size:13px}
+.lk{border:0;background:none;padding:0;color:var(--ac);text-decoration:underline;border-radius:3px;font-weight:600;text-align:left}
+.vazio{color:var(--tx2);text-align:center;padding:24px;background:var(--card);border:1px dashed var(--bd);border-radius:var(--r)}
+.erro{background:var(--alta-bg);color:var(--alta);border-radius:var(--r);padding:14px 16px}
+.aviso{background:var(--media-bg);color:var(--media);border-radius:8px;padding:8px 10px;margin:8px 0}
+dialog{border:0;border-radius:12px;padding:0;width:min(680px,92vw);max-height:85vh;box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--tx);background:var(--card)}
+dialog::backdrop{background:rgba(20,25,35,.5)}
+.dlg{padding:20px 22px;overflow-wrap:anywhere}
+.dlg h2{margin:0 40px 4px 0}
+.fechar{position:absolute;top:12px;right:12px;padding:4px 11px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img id="logo" alt="Logo do projeto" hidden><div><h1 id="titulo">Painel QA</h1><div class="meta" id="meta"></div></div></header>
+  <div id="erro" class="erro" role="alert" hidden></div>
+  <main id="app" hidden>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="bar"><input type="search" id="busca" placeholder="Filtrar nesta aba" aria-label="Filtrar nesta aba"></div>
+    <section role="tabpanel" id="p-refinamentos" aria-labelledby="t-refinamentos"></section>
+    <section role="tabpanel" id="p-regras" aria-labelledby="t-regras"></section>
+    <section role="tabpanel" id="p-bugs" aria-labelledby="t-bugs"></section>
+    <section role="tabpanel" id="p-duvidas" aria-labelledby="t-duvidas"></section>
+    <section role="tabpanel" id="p-sobre" aria-labelledby="t-sobre"></section>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgTit"><div class="dlg"><button type="button" class="fechar" id="dlgX" aria-label="Fechar">✕</button><h2 id="dlgTit"></h2><div id="dlgCorpo"></div></div></dialog>
+
+<script type="text/plain" id="modelo-po">%%MODELO_PO%%</script>
+<script src="qa/dados.js"></script>
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function arr(v){ return Array.isArray(v) ? v : []; }
+  function el(tag, attrs, kids){
+    var e = document.createElement(tag);
+    for (var k in (attrs || {})){ if (k === "text") e.textContent = attrs[k]; else if (k === "cls") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    (kids || []).forEach(function(c){ if (c != null) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  var D = window.QA_DADOS;
+  if (!D){
+    $("erro").hidden = false;
+    $("erro").textContent = "Não foi possível ler qa/dados.js. O painel precisa ficar na raiz do projeto, ao lado da pasta qa/. Se o arquivo existe, peça ao agente para validar o painel.";
+    return;
+  }
+  $("app").hidden = false;
+
+  // ---- Personalização (cores e logo) ----
+  var tema = D.tema || {}, logo = $("logo");
+  logo.addEventListener("load", function(){ logo.hidden = false; });
+  logo.src = /^qa\/logo\.(svg|png|jpg|gif|webp)$/.test(tema.logo) ? tema.logo : "qa/logo.svg";
+  function cor(t){
+    var h = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(t || ""), r = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i.exec(t || "");
+    if (h) return (h[1].length === 3 ? h[1].split("").map(function(c){ return c + c; }) : h[1].match(/../g)).map(function(c){ return parseInt(c, 16); });
+    return r ? [+r[1], +r[2], +r[3]] : null;
+  }
+  function lum(c){ var l = c.map(function(v){ v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; }
+  function contraste(a, b){ a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }
+  function mistura(a, b, p){ return a.map(function(v, i){ return Math.round(v + (b[i] - v) * p); }); }
+  (function(){
+    var fundo = cor(tema.fundo), texto = cor(tema.texto), caixas = cor(tema.caixas);
+    if (!fundo && !texto && !caixas) return;
+    var ESCURO = [29, 35, 48], CLARO = [240, 242, 245], BRANCO = [255, 255, 255], bg = fundo || [246, 247, 249], card = caixas || BRANCO;
+    // Sem cor escolhida (ou ilegível dentro da caixa), o texto usa a original ou a clara, a que der mais contraste.
+    function legivel(f){ return contraste(ESCURO, f) >= 4.5 || contraste(ESCURO, f) >= contraste(CLARO, f) ? ESCURO : CLARO; }
+    function paleta(f, tx){
+      var ac = [[47, 95, 208], [138, 176, 255], tx].filter(function(c){ return contraste(c, f) >= 4.5; })[0] || tx;
+      return {tx:tx, tx2:tx === ESCURO && lum(f) > .85 ? [91, 100, 116] : mistura(tx, f, .2), bd:mistura(f, tx, .12), "n-bg":mistura(f, tx, .1),
+        ac:ac, "ac-tx":contraste(BRANCO, ac) >= 4.5 ? BRANCO : [16, 21, 31]};
+    }
+    function css(sel, f, v, extra){ return sel + "{" + Object.keys(v).map(function(k){ return "--" + k + ":rgb(" + v[k].join(",") + ");"; }).join("") + "color-scheme:" + (lum(f) < .2 ? "dark" : "light") + ";" + extra + "}"; }
+    var pag = paleta(bg, texto || legivel(bg)), txCx = texto && contraste(texto, card) >= 4.5 ? texto : legivel(card), cx = paleta(card, txCx);
+    pag.bg = bg;
+    cx.card = cx.campo = card; cx.suave = mistura(card, txCx, .05); cx["campo-bd"] = mistura(card, txCx, .24);
+    document.head.appendChild(el("style", {text:css(":root", bg, pag, "") + css(".card,.vazio,dialog,.bar input", card, cx, "color:var(--tx)")}));
+  })();
+  var regra = {}; arr(D.regras).forEach(function(r){ regra[r.id] = r; });
+  var conhecidos = {};
+  ["refinamentos","regras","bugs"].forEach(function(c){ arr(D[c]).forEach(function(x){ conhecidos[x.id] = c; }); });
+
+  // Transforma citações (RN, BUG, REF, PROT) em botões. Sempre como texto, nunca como HTML.
+  var RE = /\b(RN-\d+)(?:\s+v(\d+))?|\bBUG-\d+|\b(?:REF|PROT) \d{4}-\d{2}-\d{2}-[\p{L}\p{N}-]+/giu;
+  function rico(t){
+    var f = document.createDocumentFragment(), s = String(t == null ? "" : t), i = 0, m, re = new RegExp(RE.source, RE.flags);
+    while ((m = re.exec(s))){
+      var id = m[1] ? m[1].toUpperCase() : m[0];
+      if (!conhecidos[id]) continue;
+      f.appendChild(document.createTextNode(s.slice(i, m.index)));
+      f.appendChild(ligacao(id, m[0], m[2]));
+      i = re.lastIndex;
+    }
+    f.appendChild(document.createTextNode(s.slice(i)));
+    return f;
+  }
+  function ligacao(id, texto, versao){
+    var b = el("button", {type:"button", cls:"lk", text:texto});
+    b.addEventListener("click", function(ev){ ev.preventDefault(); ev.stopPropagation(); if (conhecidos[id] === "regras") abrirRegra(id, versao); else irPara(id); });
+    return b;
+  }
+  function txt(t, cls){ return el("div", {cls:cls || "txt"}, [rico(t)]); }
+  function lbl(t){ return el("div", {cls:"lbl", text:t}); }
+  function bloco(tit, v, cls){ return v ? [lbl(tit), txt(v, cls)] : []; }
+  function blocoLista(tit, v){ v = arr(v); return v.length ? [lbl(tit), el("ul", {}, v.map(function(x){ return el("li", {}, [rico(x)]); }))] : []; }
+  function blocoTabela(tit, linhas, cols){
+    linhas = arr(linhas); if (!linhas.length) return [];
+    return [lbl(tit), el("div", {cls:"tw"}, [el("table", {}, [
+      el("thead", {}, [el("tr", {}, cols.map(function(c){ return el("th", {scope:"col", text:c[1]}); }))]),
+      el("tbody", {}, linhas.map(function(l){ return el("tr", {}, cols.map(function(c){ return el("td", {}, [rico(l[c[0]] || "—")]); })); }))
+    ])])];
+  }
+  function junta(){ return Array.prototype.concat.apply([], arguments); }
+  function tag(t, cls){ return t ? el("span", {cls:"tag " + (cls || ""), text:t}) : null; }
+  function item(id, titulo, tags, corpo, cls){
+    return el("details", {cls:"card item " + (cls || ""), id:"i-" + id}, [
+      el("summary", {}, [el("span", {cls:"cid", text:id}), el("span", {cls:"tit", text:titulo})].concat(tags)),
+      el("div", {cls:"body"}, corpo)
+    ]);
+  }
+  function vazio(t){ return el("div", {cls:"vazio", text:t}); }
+  var ORD = {"Alta":0, "Média":1, "Baixa":2};
+  function porId(a, b){ return a.id.localeCompare(b.id, "pt-BR", {numeric:true}); }
+  var abertas = arr(D.duvidas).filter(function(d){ return d.status === "Aberta"; }).sort(function(a, b){
+    function o(d){ return d.tipo === "Conflito" ? -1 : (d.prioridade in ORD ? ORD[d.prioridade] : 3); }
+    return o(a) - o(b) || porId(a, b);
+  });
+  var pendentes = arr(D.propostas).filter(function(p){ return p.status === "Pendente"; });
+  function cita(d, id){ return [d.origem, d.onde, d.achado, d.pergunta].join(" ").split(/[^\p{L}\p{N}-]+/u).indexOf(id) >= 0; }
+  function duvidasDe(f){ return blocoLista("Dúvidas em aberto", abertas.filter(f).map(function(d){ return "#" + d.id + " — " + d.pergunta; })); }
+  function propostasDe(f){
+    return blocoTabela("Propostas de alteração de regra", arr(D.propostas).filter(f), [["id","#"],["regra","Regra"],["de","De"],["para","Para"],["fonte","Fonte"],["status","Situação"]]);
+  }
+
+  // ---- Refinamentos ----
+  var pRef = $("p-refinamentos");
+  arr(D.refinamentos).slice().sort(function(a, b){ return b.data.localeCompare(a.data) || porId(a, b); }).forEach(function(r){
+    pRef.appendChild(item(r.id, r.assunto, [tag(r.tipo, "tipo"), tag(r.data)], junta(
+      bloco("Origem do registro", r.origem), blocoLista("Participantes", r.participantes), blocoLista("Resumo", r.resumo),
+      blocoTabela("Decisões", r.decisoes, [["id","ID"],["decisao","Decisão"],["regras","Regras"],["historias","Histórias"],["quem","Quem decidiu"]]),
+      blocoTabela("Pendências (não decidido)", r.pendencias, [["id","ID"],["assunto","Assunto"],["responsavel","Responsável"],["obs","Observação"]]),
+      blocoTabela("Dúvidas respondidas", r.respondidas, [["id","#"],["resposta","Resposta"],["quem","Quem respondeu"]]),
+      blocoLista("Conflitos com decisões anteriores", r.conflitos),
+      blocoTabela("Achados", r.achados, [["tipo","Tipo"],["severidade","Severidade"],["onde","Onde"],["texto","Achado"]]),
+      blocoTabela("Cobertura das telas", r.cobertura, [["tela","Tela"],["historia","História/CA"],["regras","Regras"],["situacao","Situação"]]),
+      propostasDe(function(p){ return p.origem.indexOf(r.id) >= 0; }),
+      duvidasDe(function(d){ return d.origem.indexOf(r.id) >= 0; }),
+      bloco("Notas", r.notas))));
+  });
+  if (!arr(D.refinamentos).length) pRef.appendChild(vazio("Nenhum refinamento registrado."));
+
+  // ---- Regras ----
+  function textoRegra(r){ return junta(bloco("Descrição", r.descricao || "—"), bloco("Condições e resultados", r.condicoes)); }
+  function metaRegra(r){ return el("div", {cls:"meta"}, [rico("Versão " + r.versao + " · " + r.status + " · Ref. do cliente: " + (r.refCliente || "—") + " · Fonte: " + (r.fonte || "—"))]); }
+  var pReg = $("p-regras");
+  arr(D.regras).slice().sort(porId).forEach(function(r){
+    var corpo = junta([metaRegra(r)], textoRegra(r),
+      arr(r.relacionadas).length ? bloco("Relacionadas", r.relacionadas.join(", ")) : [],
+      duvidasDe(function(d){ return cita(d, r.id); }),
+      propostasDe(function(p){ return p.regra.indexOf(r.id) >= 0; }),
+      blocoLista("Condições de teste", r.condicoesTeste),
+      blocoTabela("Achados da análise", r.achados, [["data","Data"],["tipo","Tipo"],["severidade","Severidade"],["texto","Achado"]]));
+    arr(r.impactos).forEach(function(i){
+      corpo = corpo.concat(bloco("Impacto — " + (i.data || ""), i.mudanca + (i.fonte ? " (fonte: " + i.fonte + ")" : "")),
+        blocoTabela("O que precisa ser revisto", i.itens, [["item","Item"],["tipo","Tipo"],["onde","Onde"],["motivo","Por quê"],["acao","Ação sugerida"]]),
+        blocoLista("Sem impacto (conferido)", i.semImpacto), blocoLista("Regressão sugerida", i.regressao));
+    });
+    corpo = corpo.concat(bloco("Notas", r.notas));
+    if (arr(r.historico).length) corpo = corpo.concat([lbl("Histórico")], r.historico.map(function(h){
+      var linha = (h.versao ? "v" + h.versao + " " : "") + (h.data ? "(" + h.data + "): " : "") + (h.mudanca || "") + (h.fonte ? " — fonte: " + h.fonte : "");
+      return el("div", {}, [rico(linha), h.textoAnterior ? el("details", {}, [el("summary", {text:"Ver texto anterior"}), txt(h.textoAnterior, "q")]) : null]);
+    }));
+    pReg.appendChild(item(r.id, r.titulo, [tag("v" + r.versao), tag(r.status, "tipo")], corpo));
+  });
+  if (!arr(D.regras).length) pReg.appendChild(vazio("Nenhuma regra cadastrada."));
+
+  // ---- Bugs ----
+  var pBug = $("p-bugs"), FIM = ["Fechado", "Descartado"];
+  function concluido(b){ return FIM.indexOf(b.status) >= 0; }
+  function cartaoBug(b){
+    return item(b.id, b.titulo, [tag(b.status, "tipo"), tag("Severidade " + b.severidade, b.severidade), tag("Prioridade " + b.prioridade, b.prioridade)], junta(
+      [el("div", {cls:"meta"}, [rico("Data: " + b.data + " · Board: " + (b.board || "—") + " · Origem: " + (b.origem || "—"))])],
+      bloco("Regra e história", [b.regra, b.historia].filter(Boolean).join(" · ")),
+      blocoLista("Passos para reproduzir", b.passos), bloco("Resultado atual", b.atual), bloco("Resultado esperado", b.esperado),
+      bloco("Ambiente", b.ambiente), bloco("Evidências", b.evidencias),
+      bloco("Critério da severidade", b.criterioSeveridade), bloco("Critério da prioridade", b.criterioPrioridade), bloco("Possíveis duplicados", b.duplicados),
+      b.cenario ? [lbl("Cenário de regressão"), el("pre", {text:b.cenario})] : [],
+      blocoLista("Histórico", arr(b.historico).map(function(h){ return (h.data ? h.data + ": " : "") + h.texto; })), bloco("Notas", b.notas)), b.severidade);
+  }
+  [["Em aberto", function(b){ return !concluido(b); }], ["Concluídos", concluido]].forEach(function(g){
+    var l = arr(D.bugs).filter(g[1]).sort(porId);
+    pBug.appendChild(el("h2", {}, [g[0], el("span", {cls:"n", text:String(l.length)})]));
+    if (l.length) l.forEach(function(b){ pBug.appendChild(cartaoBug(b)); }); else pBug.appendChild(vazio("Nenhum bug."));
+  });
+
+  // ---- Dúvidas ----
+  var pDuv = $("p-duvidas"), baixar = el("button", {type:"button", cls:"primary", id:"baixar", text:"Baixar HTML para o PO"});
+  if (!abertas.length && !pendentes.length) baixar.disabled = true;
+  baixar.addEventListener("click", exportar);
+  pDuv.appendChild(el("div", {cls:"bar"}, [baixar, el("span", {cls:"meta", text: abertas.length + " dúvida(s)" + (pendentes.length ? " e " + pendentes.length + " proposta(s) de alteração" : "") + " no arquivo"})]));
+  abertas.forEach(function(d){
+    pDuv.appendChild(el("article", {cls:"card item " + d.prioridade, id:"i-#" + d.id}, [el("div", {cls:"body"}, junta(
+      [el("div", {cls:"bar", style:"margin:0 0 8px;gap:8px"}, [el("span", {cls:"cid", text:"#" + d.id}), tag(d.tipo, "tipo"), tag("Prioridade " + d.prioridade, d.prioridade), tag(d.historia), tag(d.data)])],
+      [el("div", {cls:"meta"}, [el("strong", {text:"Origem: "}), rico(d.origem), d.onde && d.onde !== d.origem ? rico(" · Onde: " + d.onde) : null, d.paraQuem ? rico(" · Para: " + d.paraQuem) : null])],
+      d.achado && d.achado !== "—" ? bloco("Achado", d.achado) : [], bloco("Pergunta", d.pergunta, "q"), bloco("Observação", d.resposta)))]));
+  });
+  if (!abertas.length) pDuv.appendChild(vazio("Nenhuma dúvida em aberto."));
+
+  // ---- Sobre o projeto (dados da configuração inicial) ----
+  var pSob = $("p-sobre"), sobre = D.sobre || {dados:[{campo:"Nome", valor:D.projeto}]};
+  function linhasSobre(linhas){
+    return el("div", {cls:"tw"}, [el("table", {cls:"sobre"}, [el("tbody", {}, linhas.map(function(l){
+      return el("tr", {cls:"item"}, [el("th", {scope:"row", text:l[0]}), el("td", {cls:l[1] ? "txt" : "meta"}, [l[1] || "Ainda não informado"])]);
+    }))])]);
+  }
+  pSob.appendChild(el("div", {cls:"card"}, [el("div", {cls:"body"}, junta(
+    [lbl("Dados do projeto"), linhasSobre(arr(sobre.dados).map(function(x){ return [x.campo, x.valor]; }))],
+    [lbl("Glossário")],
+    arr(sobre.glossario).length ? [linhasSobre(sobre.glossario.map(function(g){ return [g.termo, g.significado + (g.sinonimos ? "\nTambém chamado de: " + g.sinonimos : "")]; }))] : [el("div", {cls:"meta", text:"Nenhum termo cadastrado."})]))]));
+
+  // ---- Exportar para o PO ----
+  function hoje(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function regrasCitadas(textos){
+    var out = {}, fila = textos.slice();
+    while (fila.length){
+      (String(fila.pop() || "").match(/\bRN-\d+/gi) || []).forEach(function(x){
+        var id = x.toUpperCase(), r = regra[id];
+        if (!r || out[id]) return;
+        out[id] = {titulo:r.titulo, versao:r.versao, status:r.status, refCliente:r.refCliente, descricao:r.descricao, condicoes:r.condicoes || ""};
+        fila.push(r.descricao, r.condicoes);
+      });
+    }
+    return out;
+  }
+  function dadosPO(){
+    var achados = pendentes.map(function(p){
+      return {id:p.id, tipo:"Mudança confirmada", severidade:"Média", onde:p.regra + " · Fonte: " + p.fonte, achado:"Texto atual: " + p.de, pergunta:p.para, historia:p.historia, categoria:"proposta"};
+    }).concat(abertas.map(function(d){
+      var onde = d.onde || d.origem;
+      if (onde.indexOf(d.origem) < 0) onde += " · Origem: " + d.origem;
+      return {id:d.id, tipo:d.tipo, severidade:d.prioridade, onde:onde, achado:d.achado + (d.resposta ? "\nObservação: " + d.resposta : ""), pergunta:d.pergunta, historia:d.historia, categoria:"duvida"};
+    }));
+    function n(p){ return abertas.filter(function(d){ return d.prioridade === p; }).length; }
+    var regras = regrasCitadas(achados.reduce(function(a, x){ return a.concat(x.onde, x.achado, x.pergunta); }, []));
+    var fechadas = arr(D.duvidas).length - abertas.length;
+    var resumo = [abertas.length + " dúvidas em aberto (" + n("Alta") + " Alta, " + n("Média") + " Média, " + n("Baixa") + " Baixa) e " + fechadas + " já fechadas."];
+    if (pendentes.length) resumo.push(pendentes.length + " propostas de alteração de regra aguardam confirmação.");
+    return {assunto:"Dúvidas em aberto — " + (D.projeto || ""), data:hoje(), escopo:"Todas as dúvidas em aberto do projeto",
+      fontes:Object.keys(regras).sort().map(function(id){ return id + " v" + regras[id].versao; }), resumo:resumo, achados:achados,
+      perguntasPrioritarias:abertas.slice(0, 8).map(function(d){ return d.id; }), condicoesTeste:[], regras:regras};
+  }
+  function exportar(){
+    var bin = atob($("modelo-po").textContent.trim()), bytes = Uint8Array.from(bin, function(c){ return c.charCodeAt(0); });
+    var modelo = new TextDecoder("utf-8").decode(bytes), abre = '<script type="application/json" id="dados">';
+    var i = modelo.indexOf(abre), f = modelo.indexOf("<\/script>", i);
+    if (i < 0 || f < 0){ alert("O modelo do relatório do PO está com problema. Avise o agente."); return; }
+    var json = JSON.stringify(dadosPO(), null, 1).replace(/</g, "\\u003c");
+    var html = modelo.slice(0, i + abre.length) + "\n" + json + "\n" + modelo.slice(f);
+    var slug = String(D.projeto || "projeto").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "projeto";
+    var a = el("a", {href:URL.createObjectURL(new Blob([html], {type:"text/html"})), download:"duvidas-po-" + slug + "-" + hoje() + ".html"});
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  // ---- Modal da regra (mesmos dados da aba Regras de negócio) ----
+  var dlg = $("dlg");
+  function abrirRegra(id, versao){
+    var r = regra[id], c = $("dlgCorpo");
+    $("dlgTit").textContent = id + " — " + r.titulo;
+    c.textContent = "";
+    c.appendChild(metaRegra(r));
+    if (versao && Number(versao) !== r.versao) c.appendChild(el("div", {cls:"aviso", text:"A citação é da versão " + versao + ". O texto abaixo é o atual, versão " + r.versao + "."}));
+    textoRegra(r).forEach(function(x){ c.appendChild(x); });
+    var ver = el("button", {type:"button", text:"Ver na aba Regras de negócio", style:"margin-top:16px"});
+    ver.addEventListener("click", function(){ dlg.close(); irPara(id); });
+    c.appendChild(ver);
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+  $("dlgX").addEventListener("click", function(){ dlg.close(); });
+  dlg.addEventListener("click", function(e){ if (e.target === dlg) dlg.close(); });
+
+  // ---- Abas e filtro ----
+  var ABAS = [["refinamentos", "Refinamentos", arr(D.refinamentos).length], ["regras", "Regras de negócio", arr(D.regras).length],
+    ["bugs", "Bugs", arr(D.bugs).filter(function(b){ return !concluido(b); }).length], ["duvidas", "Dúvidas em aberto", abertas.length], ["sobre", "Sobre o projeto"]];
+  var atual;
+  ABAS.forEach(function(a, i){
+    var b = el("button", {type:"button", role:"tab", id:"t-" + a[0], "aria-controls":"p-" + a[0]}, [a[1], a.length > 2 ? el("span", {cls:"n", text:String(a[2])}) : null]);
+    b.addEventListener("click", function(){ abrir(a[0]); });
+    b.addEventListener("keydown", function(e){
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (d){ var p = ABAS[(i + d + ABAS.length) % ABAS.length][0]; abrir(p); $("t-" + p).focus(); }
+    });
+    $("tabs").appendChild(b);
+  });
+  function abrir(nome){
+    atual = nome;
+    ABAS.forEach(function(a){
+      var on = a[0] === nome, b = $("t-" + a[0]);
+      b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; $("p-" + a[0]).hidden = !on;
+    });
+    try { history.replaceState(null, "", "#" + nome); } catch (e) {}
+    filtrar();
+  }
+  function semAcento(s){ return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(); }
+  function filtrar(){
+    var q = semAcento($("busca").value.trim());
+    document.querySelectorAll("#p-" + atual + " .item").forEach(function(x){ x.hidden = !!q && semAcento(x.textContent).indexOf(q) < 0; });
+  }
+  $("busca").addEventListener("input", filtrar);
+  function irPara(id){
+    $("busca").value = "";
+    abrir(conhecidos[id]);
+    var e = $("i-" + id); if (!e) return;
+    e.open = true; e.scrollIntoView({block:"start"}); e.classList.add("alvo");
+    setTimeout(function(){ e.classList.remove("alvo"); }, 2000);
+  }
+
+  document.title = "Painel QA — " + (D.projeto || "");
+  $("titulo").textContent = document.title;
+  $("meta").textContent = "Atualizado em " + (D.atualizadoEm || "—");
+  var h = location.hash.slice(1);
+  abrir(ABAS.some(function(a){ return a[0] === h; }) ? h : "refinamentos");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análise de regras de negócio</title>
+<!--
+  MODELO DO RELATÓRIO PARA O PO
+  Este modelo vai embutido no painel-qa.html. O botão da aba "Dúvidas em aberto" troca SOMENTE o JSON do
+  bloco de dados abaixo e baixa o arquivo. O campo "regras" leva o texto das regras citadas, para o modal.
+-->
+<script type="application/json" id="dados">
+{
+  "assunto": "Exemplo de assunto",
+  "data": "2026-01-01",
+  "escopo": "Descreva aqui as regras e histórias analisadas",
+  "fontes": ["RN-001 v1"],
+  "resumo": ["Linha 1 do resumo", "Linha 2 do resumo", "Linha 3 do resumo"],
+  "achados": [
+    {"id": "1", "tipo": "Lacuna", "severidade": "Alta", "onde": "RN-001 v1", "achado": "Descrição do achado.", "pergunta": "Pergunta ao PO?"}
+  ],
+  "perguntasPrioritarias": ["1"],
+  "condicoesTeste": ["Condição de teste sugerida"]
+}
+</script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--tx2:#5b6474;--bd:#e3e6eb;--ac:#2f5fd0;--ac-bg:#e8eefc;
+--alta:#b42318;--alta-bg:#fdecea;--media:#8a5300;--media-bg:#fff4dc;--baixa:#3d5a40;--baixa-bg:#e9f4ea;--ok:#1f7a3d;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px;font-weight:600}
+h2{font-size:17px;margin:28px 0 12px;font-weight:600}
+.meta{color:var(--tx2);font-size:14px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px 18px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px}
+.kpi .n{font-size:28px;font-weight:600;line-height:1.2}
+.kpi .l{font-size:13px;color:var(--tx2)}
+.bars .row{display:grid;grid-template-columns:120px 1fr 32px;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.bars .track{background:#eef0f3;border-radius:6px;height:14px;overflow:hidden}
+.bars .fill{height:100%;border-radius:6px}
+.bars .v{text-align:right;color:var(--tx2);font-variant-numeric:tabular-nums}
+.progress{display:flex;align-items:center;gap:12px;margin-top:6px}
+.progress .track{flex:1;background:#eef0f3;height:10px;border-radius:6px;overflow:hidden}
+.progress .fill{height:100%;background:var(--ok);transition:width .3s}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0 14px}
+.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--tx2);gap:3px}
+select,input[type=text],textarea{font:inherit;color:var(--tx);background:#fff;border:1px solid #cfd4dc;border-radius:8px;padding:7px 9px}
+textarea{width:100%;min-height:64px;resize:vertical}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #cfd4dc;background:#fff;padding:8px 14px;color:var(--tx)}
+button.primary{background:var(--ac);border-color:var(--ac);color:#fff}
+button:hover{filter:brightness(.96)}
+.card{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--bd);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;break-inside:avoid}
+.card.sev-Alta{border-left-color:var(--alta)}.card.sev-Média{border-left-color:#d08a00}.card.sev-Baixa{border-left-color:#6b9a6f}
+.card.done{background:#fbfdfb}
+.chead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.cid{font-weight:700;font-size:15px;min-width:34px}
+.tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.tag.Alta{background:var(--alta-bg);color:var(--alta);border-color:#f3c3bd}
+.tag.Média{background:var(--media-bg);color:var(--media);border-color:#f0d9a6}
+.tag.Baixa{background:var(--baixa-bg);color:var(--baixa);border-color:#c7e0c9}
+.tag.tipo{background:var(--ac-bg);color:#24438f}
+.tag.st{margin-left:auto;background:#f1f2f4;color:var(--tx2)}
+.tag.st.ok{background:#e4f3e8;color:var(--ok)}
+.tag.st.rej{background:var(--alta-bg);color:var(--alta)}
+.tag.st.disc{background:var(--media-bg);color:var(--media)}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ident{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.ident label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.03em}
+.ident input{text-transform:none;letter-spacing:0;font-weight:400;font-size:15px}
+.onde{font-size:13px;color:var(--tx2)}
+.lbl{font-size:12px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.03em;margin-top:8px}
+.q{background:#f7f8fb;border-radius:8px;padding:8px 10px;margin-top:3px}
+.resp{border-top:1px dashed var(--bd);margin-top:12px;padding-top:10px}
+.dec{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.dec label{border:1px solid #cfd4dc;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;user-select:none}
+.dec input{position:absolute;opacity:0;pointer-events:none}
+.dec input:focus-visible+span{outline:2px solid var(--ac);outline-offset:3px}
+.dec label.on-Aceito{background:#e4f3e8;border-color:#9fd1ad;color:var(--ok)}
+.dec label.on-Rejeitado{background:var(--alta-bg);border-color:#f3c3bd;color:var(--alta)}
+.dec label.on-Precisa{background:var(--media-bg);border-color:#f0d9a6;color:var(--media)}
+.print-only{display:none}
+ul.clean{margin:0;padding-left:20px}
+.err{color:var(--alta);font-size:13px;margin-top:4px}
+.toast{position:sticky;bottom:12px;margin-left:auto;width:max-content;background:#1d2330;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s}
+.toast.show{opacity:.92}
+.empty{color:var(--tx2);text-align:center;padding:24px}
+.rulemap{display:flex;flex-wrap:wrap;gap:8px}
+.rulemap .r{border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff;cursor:pointer}
+.rulemap .r b{font-size:15px;margin-left:4px}
+.rulemap .r.h3{background:var(--alta-bg);border-color:#f3c3bd}.rulemap .r.h2{background:var(--media-bg);border-color:#f0d9a6}
+.rulemap .r.sel{outline:2px solid var(--ac)}
+.grp h3{font-size:15px;font-weight:600;margin:20px 0 8px;color:var(--tx2)}
+.tag.hist{background:#f1f2f4;color:#374151;border-color:#dde0e5}
+.card.prop{border-left-color:#1f7a3d}
+.rn{border:0;background:none;padding:0;color:var(--ac);text-decoration:underline;border-radius:3px;font-weight:600}
+dialog{border:0;border-radius:12px;padding:0;width:min(680px,92vw);max-height:85vh;box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--tx)}
+dialog::backdrop{background:rgba(20,25,35,.5)}
+.dlg{padding:20px 22px;overflow-wrap:anywhere}.dlg h2{margin:0 40px 4px 0}
+.dlg .txt{white-space:pre-wrap}
+.fechar{position:absolute;top:12px;right:12px;padding:4px 11px}
+.aviso{background:var(--media-bg);color:var(--media);border-radius:8px;padding:8px 10px;margin:8px 0}
+@media (max-width:600px){.bars .row{grid-template-columns:90px 1fr 28px}h1{font-size:20px}.kpis{grid-template-columns:1fr 1fr}.kpi .n{font-size:24px}}
+@media print{
+  body{background:#fff;font-size:12px}.wrap{max-width:none;padding:0}
+  .no-print{display:none!important}.print-only{display:block}
+  .card,.grp{display:block!important}
+  .card{page-break-inside:avoid}
+  .box,.kpi,.card{border-color:#ccc}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .bars .fill,.tag,.progress .fill,.card{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-line{border-bottom:1px solid #999;min-height:18px;margin-top:4px;white-space:pre-wrap}
+  a,.rn{color:inherit}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="erro" class="box err" style="display:none"></div>
+
+  <header>
+    <h1 id="assunto"></h1>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <h2>Resumo</h2>
+  <div class="box">
+    <ol class="clean" id="resumo"></ol>
+    <div class="lbl">Fontes consultadas</div>
+    <div class="onde" id="fontes"></div>
+  </div>
+
+  <h2>Visão geral</h2>
+  <div class="grid kpis" id="kpis"></div>
+  <div class="grid" style="margin-top:12px">
+    <div class="box bars"><div class="lbl" style="margin-top:0">Por tipo</div><div id="barTipo"></div></div>
+    <div class="box bars"><div class="lbl" style="margin-top:0">Por severidade</div><div id="barSev"></div></div>
+  </div>
+  <div class="box" id="mapaBox" style="margin-top:12px">
+    <div class="lbl" style="margin-top:0">Achados por regra <span class="no-print" style="text-transform:none;font-weight:400">(clique para filtrar)</span></div>
+    <div class="rulemap" id="mapa" style="margin-top:8px"></div>
+  </div>
+
+  <section id="propBox" style="display:none">
+    <h2>Propostas de alteração de regra</h2>
+    <div class="box meta" style="margin-bottom:12px">Estas mudanças já têm respaldo numa decisão registrada (refinamento ou resposta do PO). Confirme se a interpretação está correta. A regra só é alterada depois da confirmação do QA.</div>
+    <div id="propCards"></div>
+  </section>
+
+  <h2 id="achTit">Achados</h2>
+  <div class="box no-print">
+    <div class="progress"><strong id="progTxt"></strong><div class="track"><div class="fill" id="progBar"></div></div></div>
+    <div class="filters">
+      <label>Tipo<select id="fTipo"><option value="">Todos</option></select></label>
+      <label>Severidade<select id="fSev"><option value="">Todas</option></select></label>
+      <label>Resposta<select id="fSt"><option value="">Todas</option><option value="pend">Pendentes</option><option value="resp">Respondidas</option></select></label>
+      <label>Regra<select id="fRegra"><option value="">Todas</option></select></label>
+      <label id="fHistWrap" style="display:none">História<select id="fHist"><option value="">Todas</option></select></label>
+      <button type="button" id="limpar">Limpar filtros</button>
+    </div>
+  </div>
+  <div class="print-only meta" id="progPrint"></div>
+  <div id="cards" style="margin-top:12px"></div>
+
+  <h2>Perguntas prioritárias para o refinamento</h2>
+  <div class="box"><ul class="clean" id="prior"></ul></div>
+
+  <h2>Condições de teste sugeridas</h2>
+  <div class="box"><ul class="clean" id="cond"></ul></div>
+
+  <h2>Identificação</h2>
+  <div class="box">
+    <div class="ident">
+      <label>Respondido por<input type="text" id="quem" placeholder="Seu nome" autocomplete="name"></label>
+      <label>Data<input type="text" id="quando" readonly></label>
+    </div>
+    <div class="err" id="quemErr" style="display:none">Preencha seu nome antes de exportar.</div>
+    <div class="no-print" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+      <button type="button" class="primary" id="exportar">Exportar respostas</button>
+      <button type="button" id="imprimir">Imprimir / Salvar PDF</button>
+    </div>
+    <div class="meta no-print" style="margin-top:8px">As respostas são salvas automaticamente neste navegador. Ao terminar, clique em "Exportar respostas" e envie o arquivo .json ao QA.</div>
+  </div>
+  <div class="toast no-print" id="toast">Respostas salvas</div>
+</div>
+<dialog id="dlg" class="no-print" aria-labelledby="dlgTit"><div class="dlg"><button type="button" class="fechar" id="dlgX" aria-label="Fechar">✕</button><h2 id="dlgTit"></h2><div id="dlgCorpo"></div></div></dialog>
+
+<script>
+(function(){
+  "use strict";
+  var DEC = [["Aceito","Respondido / Aceito"],["Rejeitado","Rejeitado"],["Precisa discutir","Precisa discutir"]];
+  var TIPOS = ["Mudança confirmada","Divergência sem respaldo","Erro na história","Erro no protótipo","Conflito","Lacuna","Ambiguidade","Mal-entendido","Testabilidade","Melhoria"];
+  var DECP = [["Aceito","Interpretação correta"],["Rejeitado","Interpretação errada"],["Precisa discutir","Precisa discutir"]];
+  var SEVS = ["Alta","Média","Baixa"];
+  var COR_TIPO = {"Mudança confirmada":"#1f7a3d","Divergência sem respaldo":"#a21caf","Erro na história":"#92400e","Erro no protótipo":"#9f1239","Conflito":"#b42318","Lacuna":"#2f5fd0","Ambiguidade":"#7a4fc2","Mal-entendido":"#c2410c","Testabilidade":"#0f766e","Melhoria":"#4d7c0f"};
+  var COR_SEV = {"Alta":"#b42318","Média":"#d08a00","Baixa":"#6b9a6f"};
+
+  function el(tag, attrs, kids){
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs){ if (k === "text") e.textContent = attrs[k]; else if (k === "rico") e.appendChild(rico(attrs[k])); else if (k === "cls") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    (kids || []).forEach(function(c){ if (c != null) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function $(id){ return document.getElementById(id); }
+  function hoje(){ var d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function slug(s){ return String(s||"relatorio").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "relatorio"; }
+  function regrasDe(a){ var m = [a.onde, a.achado, a.pergunta].join(" ").match(/RN-\d+/gi); return m ? m.map(function(x){return x.toUpperCase();}).filter(function(x,i,arr){return arr.indexOf(x)===i;}) : []; }
+
+  var D;
+  try { D = JSON.parse($("dados").textContent); }
+  catch(e){ $("erro").style.display="block"; $("erro").textContent = "Não foi possível ler os dados do relatório (" + e.message + "). Avise o QA."; return; }
+  // Regras citadas: o texto vai embutido em D.regras; cada número vira um botão que abre o modal.
+  var RG = D.regras || {};
+  function rico(t){
+    var f = document.createDocumentFragment(), s = String(t == null ? "" : t), re = /\b(RN-\d+)(?:\s+v(\d+))?/gi, i = 0, m;
+    while ((m = re.exec(s))){
+      var id = m[1].toUpperCase();
+      if (!RG[id]) continue;
+      f.appendChild(document.createTextNode(s.slice(i, m.index)));
+      f.appendChild(botaoRegra(id, m[0], m[2]));
+      i = re.lastIndex;
+    }
+    f.appendChild(document.createTextNode(s.slice(i)));
+    return f;
+  }
+  function botaoRegra(id, texto, versao){
+    var b = el("button",{type:"button",cls:"rn",text:texto});
+    b.addEventListener("click", function(){ abrirRegra(id, versao); });
+    return b;
+  }
+  function abrirRegra(id, versao){
+    var r = RG[id], c = $("dlgCorpo");
+    $("dlgTit").textContent = id + " — " + (r.titulo || "");
+    c.textContent = "";
+    c.appendChild(el("div",{cls:"meta",text:"Versão " + r.versao + " · " + (r.status || "—") + " · Ref. do cliente: " + (r.refCliente || "—")}));
+    if (versao && Number(versao) !== r.versao) c.appendChild(el("div",{cls:"aviso",text:"A citação é da versão " + versao + ". O texto abaixo é o da versão " + r.versao + "."}));
+    [["Descrição", r.descricao], ["Condições e resultados", r.condicoes]].forEach(function(x){
+      if (x[1]){ c.appendChild(el("div",{cls:"lbl",text:x[0]})); c.appendChild(el("div",{cls:"txt",rico:x[1]})); }
+    });
+    if (!$("dlg").open) $("dlg").showModal();
+    $("dlg").scrollTop = 0;
+  }
+  $("dlgX").addEventListener("click", function(){ $("dlg").close(); });
+  $("dlg").addEventListener("click", function(e){ if (e.target === $("dlg")) $("dlg").close(); });
+
+  var A = Array.isArray(D.achados) ? D.achados.map(function(a){ a.id = String(a.id); return a; }) : [];
+  var CHAVE = "relatorio-po:" + slug(D.assunto) + ":" + (D.data || "");
+
+  var S = { respostas:{}, quem:"" };
+  function carregar(){ try { var x = JSON.parse(localStorage.getItem(CHAVE) || "null"); if (x && typeof x === "object") S = { respostas: x.respostas || {}, quem: x.quem || "" }; } catch(e){} }
+  var tt;
+  function salvar(){ try { localStorage.setItem(CHAVE, JSON.stringify(S)); var t=$("toast"); t.classList.add("show"); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove("show");},1200); } catch(e){} }
+  carregar();
+
+  document.title = "Análise — " + (D.assunto || "");
+  $("assunto").textContent = D.assunto || "Análise de regras";
+  $("meta").textContent = "Data: " + (D.data || "—") + "  ·  Escopo: " + (D.escopo || "—");
+  (D.resumo || []).forEach(function(r){ $("resumo").appendChild(el("li",{text:r})); });
+  $("fontes").textContent = (D.fontes || []).join(" · ") || "—";
+  (D.condicoesTeste || []).forEach(function(c){ $("cond").appendChild(el("li",{text:c})); });
+  if (!(D.condicoesTeste||[]).length) $("cond").appendChild(el("li",{text:"Nenhuma."}));
+
+  var porId = {}; A.forEach(function(a){ porId[a.id] = a; });
+  (D.perguntasPrioritarias || []).forEach(function(p){
+    var a = porId[String(p)];
+    $("prior").appendChild(el("li",{rico: a ? ("#" + a.id + " — " + (a.pergunta || a.achado)) : String(p)}));
+  });
+  if (!(D.perguntasPrioritarias||[]).length) $("prior").appendChild(el("li",{text:"Nenhuma."}));
+
+  function conta(campo, lista){ var c={}; lista.forEach(function(k){c[k]=0;}); A.forEach(function(a){ var v=a[campo]; c[v]=(c[v]||0)+1; }); return c; }
+  function barras(alvo, contagem, cores){
+    var max = Math.max.apply(null, Object.keys(contagem).map(function(k){return contagem[k];}).concat([1]));
+    Object.keys(contagem).forEach(function(k){
+      if (!contagem[k]) return;
+      var fill = el("div",{cls:"fill"}); fill.style.width = Math.round(contagem[k]/max*100) + "%"; fill.style.background = cores[k] || "#8892a6";
+      alvo.appendChild(el("div",{cls:"row"},[el("span",{text:k}), el("div",{cls:"track"},[fill]), el("span",{cls:"v",text:String(contagem[k])})]));
+    });
+  }
+  var cTipo = conta("tipo", TIPOS), cSev = conta("severidade", SEVS);
+  barras($("barTipo"), cTipo, COR_TIPO); barras($("barSev"), cSev, COR_SEV);
+
+  var kpiResp = el("div",{cls:"n"});
+  [["Achados", String(A.length)], ["Severidade alta", String(cSev["Alta"]||0)], ["Conflitos", String(cTipo["Conflito"]||0)]].forEach(function(k){
+    $("kpis").appendChild(el("div",{cls:"kpi"},[el("div",{cls:"n",text:k[1]}), el("div",{cls:"l",text:k[0]})]));
+  });
+  function ehProposta(a){ return a.categoria ? a.categoria === "proposta" : a.tipo === "Mudança confirmada"; }
+  var nProp = A.filter(ehProposta).length;
+  if (nProp) $("kpis").appendChild(el("div",{cls:"kpi"},[el("div",{cls:"n",text:String(nProp)}), el("div",{cls:"l",text:"Propostas de alteração"})]));
+  $("kpis").appendChild(el("div",{cls:"kpi"},[kpiResp, el("div",{cls:"l",text:"Respondidas"})]));
+  var temHist = A.some(function(a){ return a.historia; });
+  var grupos = {}, ordemGrupos = [];
+  function grupo(a){
+    if (ehProposta(a)) return $("propCards");
+    if (!temHist) return $("cards");
+    var k = a.historia || "";
+    if (!grupos[k]){
+      var g = el("div",{cls:"grp"},[el("h3",{text: k ? "História " + k : "Geral (sem história)"})]);
+      grupos[k] = g; ordemGrupos.push(k); $("cards").appendChild(g);
+    }
+    return grupos[k];
+  }
+  if (temHist){
+    $("fHistWrap").style.display = "";
+    A.map(function(a){ return a.historia; }).filter(function(h,i,arr){ return h && arr.indexOf(h)===i; })
+     .forEach(function(h){ $("fHist").appendChild(el("option",{value:h,text:h})); });
+  }
+  if (nProp){ $("propBox").style.display = ""; $("achTit").textContent = "Dúvidas e achados"; }
+
+  var mapa = {}; A.forEach(function(a){ regrasDe(a).forEach(function(r){ mapa[r]=(mapa[r]||0)+1; }); });
+  var regras = Object.keys(mapa).sort(function(x,y){ return mapa[y]-mapa[x] || x.localeCompare(y); });
+  if (!regras.length) $("mapaBox").style.display = "none";
+  regras.forEach(function(r){
+    var n = mapa[r], b = el("button",{cls:"r" + (n>=4?" h3":n>=2?" h2":""), type:"button", "data-r":r},[r, el("b",{text:String(n)})]);
+    b.addEventListener("click", function(){ $("fRegra").value = ($("fRegra").value === r ? "" : r); filtrar(); });
+    $("mapa").appendChild(b);
+    $("fRegra").appendChild(el("option",{value:r,text:r}));
+  });
+  TIPOS.concat(Object.keys(cTipo).filter(function(t){return TIPOS.indexOf(t)<0;})).forEach(function(t){ if (cTipo[t]) $("fTipo").appendChild(el("option",{value:t,text:t})); });
+  SEVS.forEach(function(s){ if (cSev[s]) $("fSev").appendChild(el("option",{value:s,text:s})); });
+
+  var cards = {};
+  A.forEach(function(a){
+    var r = S.respostas[a.id] || {};
+    var st = el("span",{cls:"tag st"});
+    var head = el("div",{cls:"chead"},[
+      el("span",{cls:"cid",text:"#"+a.id}),
+      el("span",{cls:"tag tipo",text:a.tipo||"—"}),
+      el("span",{cls:"tag " + (a.severidade||""), text:"Severidade " + (a.severidade||"—")}),
+      a.historia ? el("span",{cls:"tag hist",text:a.historia}) : null,
+      st
+    ]);
+    var decBox = el("div",{cls:"dec", role:"radiogroup", "aria-label":"Decisão para o achado " + a.id});
+    var labels = [], prop = ehProposta(a), opcoes = prop ? DECP : DEC;
+    opcoes.forEach(function(d){
+      var inp = el("input",{type:"radio", name:"dec-"+a.id, value:d[0]});
+      if (r.decisao === d[0]) inp.checked = true;
+      var lab = el("label",{},[inp, el("span",{text:d[1]})]);
+      labels.push(lab); decBox.appendChild(lab);
+      inp.addEventListener("change", function(){ atualizar(a.id, {decisao:d[0]}); });
+    });
+    var ta = el("textarea",{"aria-label":"Resposta ou observação para o achado " + a.id, placeholder:"Escreva sua resposta, decisão ou observação"});
+    ta.value = r.texto || "";
+    ta.addEventListener("input", function(){ atualizar(a.id, {texto:ta.value}); });
+    var pDec = el("div",{cls:"print-line"}), pTxt = el("div",{cls:"print-line"});
+    var card = el("article",{cls:"card sev-" + (a.severidade||"") + (prop ? " prop" : "")},[
+      head,
+      el("div",{cls:"onde",rico:"Onde: " + (a.onde||"—")}),
+      el("div",{cls:"lbl",text:"Achado"}), el("div",{rico:a.achado||""}),
+      el("div",{cls:"lbl",text: prop ? "Alteração proposta" : "Pergunta ao PO / Sugestão"}), el("div",{cls:"q",rico:a.pergunta||"—"}),
+      el("div",{cls:"resp"},[
+        el("div",{cls:"lbl no-print",text:"Sua decisão"}), el("div",{cls:"no-print"},[decBox]),
+        el("div",{cls:"lbl no-print",text:"Resposta / Observação"}), el("div",{cls:"no-print"},[ta]),
+        el("div",{cls:"print-only"},[el("div",{cls:"lbl",text:"Decisão"}), pDec, el("div",{cls:"lbl",text:"Resposta / Observação"}), pTxt])
+      ])
+    ]);
+    cards[a.id] = {card:card, st:st, labels:labels, pDec:pDec, pTxt:pTxt, a:a, opcoes:opcoes};
+    grupo(a).appendChild(card);
+    pintar(a.id);
+  });
+  if (!A.length) $("cards").appendChild(el("div",{cls:"empty",text:"Nenhum achado nesta análise."}));
+  var vazio = el("div",{cls:"empty no-print",text:"Nenhum achado com esses filtros."}); vazio.style.display="none"; $("cards").appendChild(vazio);
+
+  function respondido(id){ var r = S.respostas[id]; return !!(r && r.decisao); }
+  function pintar(id){
+    var c = cards[id], r = S.respostas[id] || {};
+    c.labels.forEach(function(l){ var i = l.querySelector("input"); l.className = i.checked ? "on-" + i.value.split(" ")[0] : ""; });
+    var ok = respondido(id), op = c.opcoes.filter(function(o){ return o[0] === r.decisao; })[0];
+    c.st.textContent = ok ? (op ? op[1] : r.decisao) : "Pendente"; c.st.className = "tag st" + (!ok ? "" : r.decisao === "Aceito" ? " ok" : r.decisao === "Rejeitado" ? " rej" : " disc");
+    c.card.classList.toggle("done", ok);
+    c.pDec.textContent = r.decisao ? (op ? op[1] : r.decisao) : "";
+    c.pTxt.textContent = r.texto || "";
+  }
+  function progresso(){
+    var n = A.filter(function(a){ return respondido(a.id); }).length, t = A.length;
+    $("progTxt").textContent = n + " de " + t + " respondidas";
+    $("progBar").style.width = (t ? Math.round(n/t*100) : 0) + "%";
+    $("progPrint").textContent = n + " de " + t + " respondidas";
+    kpiResp.textContent = n + "/" + t;
+  }
+  function atualizar(id, mud){
+    var r = S.respostas[id] || {}; for (var k in mud) r[k] = mud[k];
+    if (!r.decisao && !r.texto) delete S.respostas[id]; else S.respostas[id] = r;
+    salvar(); pintar(id); progresso(); filtrar();
+  }
+  function filtrar(){
+    var t=$("fTipo").value, s=$("fSev").value, st=$("fSt").value, rg=$("fRegra").value, hs=$("fHist").value, vis=0;
+    A.forEach(function(a){
+      var ok = (!t || a.tipo===t) && (!s || a.severidade===s) && (!rg || regrasDe(a).indexOf(rg)>=0) &&
+               (!st || (st==="resp") === respondido(a.id)) && (!hs || a.historia===hs);
+      cards[a.id].card.style.display = ok ? "" : "none"; if (ok) vis++;
+    });
+    vazio.style.display = (A.length && !vis) ? "" : "none";
+    ordemGrupos.forEach(function(k){ var g = grupos[k]; g.style.display = Array.prototype.some.call(g.querySelectorAll("article.card"), function(c){ return c.style.display !== "none"; }) ? "" : "none"; });
+    Array.prototype.forEach.call(document.querySelectorAll(".rulemap .r"), function(b){ b.classList.toggle("sel", b.getAttribute("data-r")===rg); });
+  }
+  ["fTipo","fSev","fSt","fRegra","fHist"].forEach(function(id){ $(id).addEventListener("change", filtrar); });
+  $("limpar").addEventListener("click", function(){ ["fTipo","fSev","fSt","fRegra","fHist"].forEach(function(id){ $(id).value=""; }); filtrar(); });
+
+  $("quando").value = hoje();
+  $("quem").value = S.quem;
+  $("quem").addEventListener("input", function(){ S.quem = $("quem").value; $("quemErr").style.display="none"; salvar(); });
+
+  $("exportar").addEventListener("click", function(){
+    var nome = $("quem").value.trim();
+    if (!nome){ $("quemErr").style.display="block"; $("quem").focus(); return; }
+    var out = {
+      relatorio: (D.data || "") + "-" + slug(D.assunto),
+      assunto: D.assunto || "", respondidoPor: nome, data: hoje(),
+      respostas: A.filter(function(a){ return S.respostas[a.id]; }).map(function(a){
+        var r = S.respostas[a.id]; return { id: a.id, decisao: r.decisao || null, texto: r.texto || "" };
+      })
+    };
+    var blob = new Blob([JSON.stringify(out, null, 2)], {type:"application/json"});
+    var link = el("a",{href:URL.createObjectURL(blob), download:"respostas-" + slug(D.assunto) + "-" + hoje() + ".json"});
+    document.body.appendChild(link); link.click(); setTimeout(function(){ URL.revokeObjectURL(link.href); link.remove(); }, 500);
+  });
+  $("imprimir").addEventListener("click", function(){ window.print(); });
+
+  progresso(); filtrar();
+})();
+</script>
+</body>
+</html>

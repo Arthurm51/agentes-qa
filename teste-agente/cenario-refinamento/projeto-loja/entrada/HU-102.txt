@@ -1,0 +1,8 @@
+HU-102 — Estorno do cancelamento
+
+Como cliente, quero receber meu dinheiro de volta quando cancelo um pedido, para não ter prejuízo.
+
+Critérios de aceite:
+1. Ao cancelar um pedido dentro do prazo, o estorno é gerado automaticamente.
+2. O estorno é feito como crédito na loja, disponível em até 1 hora.
+3. O cliente recebe um e-mail com o valor estornado.

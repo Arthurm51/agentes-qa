@@ -1,0 +1,9 @@
+HU-101 — Solicitar cancelamento do pedido
+
+Como cliente, quero cancelar meu pedido pela área do cliente, para não precisar ligar para o SAC.
+
+Critérios de aceite:
+1. O botão "Cancelar pedido" aparece para pedidos entregues há até 10 dias corridos.
+2. Depois do 10º dia corrido após a entrega, o botão não aparece.
+3. Ao cancelar, o cliente deve ser avisado de forma clara.
+4. O pedido cancelado muda para o status "Cancelado".

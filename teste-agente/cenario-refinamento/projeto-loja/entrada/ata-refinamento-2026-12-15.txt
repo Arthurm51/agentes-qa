@@ -1,0 +1,11 @@
+Refinamento - cancelamento - 15/12/2026
+Presentes: Marina (PO), Rafael (dev), Arthur (QA), Júlia (UX)
+
+- Marina contou que o SAC recebe muita reclamação de cliente que perde o prazo de 7 dias para cancelar.
+  Depois de discutir, ficou decidido que o prazo de cancelamento passa a ser de 10 dias corridos após a entrega.
+  Marina confirmou que isso vale a partir da próxima sprint.
+- Rafael perguntou se o cliente pode cancelar depois do prazo quando o produto chega com defeito.
+  Marina respondeu que isso é troca/garantia, não cancelamento, e fica fora do escopo dessas histórias.
+- Júlia sugeriu que talvez no futuro a loja ofereça crédito na loja em vez de estorno, porque é mais rápido para o cliente.
+  Marina achou a ideia interessante e ficou de avaliar com o financeiro.
+- Histórias discutidas: HU-101 (solicitar cancelamento) e HU-102 (estorno do cancelamento).
