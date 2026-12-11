@@ -132,6 +132,7 @@ Toda lição ou melhoria que o agente sugerir vem classificada:
 
 ## Painel do projeto (`painel-qa.html`)
 Fica na raiz do projeto e abre com dois cliques, sem internet. Tem 5 abas: **Refinamentos**, **Regras de negócio**, **Bugs** (Em aberto e Concluídos), **Dúvidas em aberto** e **Sobre o projeto** (os dados informados no início e o glossário). Clicar em um número de regra abre o texto dela.
+- **Filtro por funcionalidade** nas abas Regras e Dúvidas e no arquivo do PO: marque uma ou mais (ex.: Busca + Favoritos) para ver só o que tem todas. O agente classifica cada regra com sua confirmação; as dúvidas herdam das regras.
 - Todo comando do agentes-qa cria o painel se ele não existir. Nenhuma tarefa gera mais `.md`, `.html` ou `.pdf`.
 - O conteúdo fica em `qa/dados.js`; o HTML só mostra. Se mover o painel, leve a pasta `qa/` junto.
 - **Não edite o `dados.js` à mão:** peça ao agente. O script valida, grava só o que mudou e guarda as 30 últimas cópias em `qa/historico/painel-backup/`.

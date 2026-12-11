@@ -44,7 +44,7 @@ const COLECOES = {
     id: /^RN-\d{3,}$/, prefixo: 'RN-',
     obrig: ['titulo', 'versao', 'status', 'fonte', 'refCliente', 'descricao'],
     campos: {
-      titulo: 's', versao: 'n', status: 's', fonte: 's', refCliente: 's', relacionadas: 'l', descricao: 's', condicoes: 's', atualizadaEm: 's',
+      titulo: 's', versao: 'n', status: 's', fonte: 's', refCliente: 's', funcionalidades: 'l', relacionadas: 'l', descricao: 's', condicoes: 's', atualizadaEm: 's',
       historico: { versao: 'n', data: 's', mudanca: 's', fonte: 's', textoAnterior: 's' },
       condicoesTeste: 'l',
       achados: { data: 's', tipo: 's', severidade: 's', texto: 's' },
@@ -70,7 +70,7 @@ const COLECOES = {
   duvidas: {
     id: /^\d+[a-z]?$/,
     obrig: ['data', 'prioridade', 'tipo', 'origem', 'achado', 'pergunta', 'status'],
-    campos: { data: 's', prioridade: 's', tipo: 's', origem: 's', onde: 's', historia: 's', achado: 's', pergunta: 's', paraQuem: 's', status: 's', resposta: 's' },
+    campos: { data: 's', prioridade: 's', tipo: 's', funcionalidades: 'l', origem: 's', onde: 's', historia: 's', achado: 's', pergunta: 's', paraQuem: 's', status: 's', resposta: 's' },
     enums: {
       prioridade: ['Alta', 'Média', 'Baixa', '—'], status: ['Aberta', 'Respondida', 'Descartada'],
       tipo: ['Ambiguidade', 'Lacuna', 'Conflito', 'Mal-entendido', 'Testabilidade', 'Melhoria', 'Divergência sem respaldo', 'Erro na história', 'Erro no protótipo', '—'],
@@ -250,6 +250,7 @@ function iniciar() {
     if (sincronizar(D)) salvar(D);
     console.log(`Painel ${montarPainel(D)}: ${PAINEL}`);
     console.log(contagem(D));
+    avisarSemFuncionalidade(D);
   });
   if (a.length) console.log(`AVISO: há ${a.length} arquivos .md antigos em qa/. Não os leia como base: a fonte é qa/dados.js. Para mover os já importados: "migrar --mover".`);
 }
@@ -267,7 +268,9 @@ function ler([o, ...ids]) {
   if (!o || o === 'indice') {
     console.log(contagem(D));
     console.log(`Próximos IDs: ${['regras', 'bugs', 'duvidas', 'propostas'].map((n) => proximo(D, n)).join(' | ')} (regra | bug | dúvida | proposta)`);
-    for (const x of D.regras) console.log(`${x.id} v${x.versao} [${x.status}] ${x.titulo} — cliente: ${x.refCliente}`);
+    console.log(`Funcionalidades (nº de regras): ${funcionalidades(D).nomes.join(', ') || 'nenhuma'}`);
+    avisarSemFuncionalidade(D);
+    for (const x of D.regras) console.log(`${x.id} v${x.versao} [${x.status}] ${x.titulo} — cliente: ${x.refCliente}${lista(x.funcionalidades).length ? ` — ${x.funcionalidades.join(', ')}` : ''}`);
     for (const x of D.refinamentos) console.log(`${x.id} [${x.tipo}] ${x.assunto}`);
     for (const x of D.bugs) console.log(`${x.id} [${x.status}] ${x.titulo} — ${x.regra || '—'} ${x.historia || ''}`);
     for (const x of D.duvidas) console.log(`#${x.id} [${x.status}/${x.prioridade}] (${x.origem}) ${x.pergunta}`);
@@ -344,7 +347,31 @@ function aplicar(D, entrada) {
       }
     }
   }
+  padronizarFuncionalidades(D);
   return feito;
+}
+// Mesma funcionalidade com outra caixa ou acento vira o nome que já existe ("busca" → "Busca").
+function padronizarFuncionalidades(D) {
+  const nomes = new Map();
+  for (const x of [...D.regras, ...D.duvidas]) {
+    if (!Array.isArray(x.funcionalidades) || x.funcionalidades.some((f) => typeof f !== 'string')) continue;
+    x.funcionalidades = [...new Set(x.funcionalidades.map((f) => f.trim().replace(/\s+/g, ' ')).filter(Boolean).map((f) => {
+      const k = semAcento(f);
+      if (!nomes.has(k)) nomes.set(k, f);
+      return nomes.get(k);
+    }))];
+  }
+}
+function funcionalidades(D) {
+  const n = new Map();
+  for (const x of D.regras) for (const f of lista(x.funcionalidades)) n.set(f, (n.get(f) || 0) + 1);
+  for (const x of D.duvidas) for (const f of lista(x.funcionalidades)) if (!n.has(f)) n.set(f, 0);
+  const sem = D.regras.filter((r) => r.status !== 'Obsoleta' && !lista(r.funcionalidades).length).map((r) => r.id);
+  return { nomes: [...n].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR')).map(([f, q]) => `${f} (${q})`), sem };
+}
+function avisarSemFuncionalidade(D) {
+  const { sem } = funcionalidades(D);
+  if (sem.length) console.log(`AVISO: ${sem.length} regra(s) sem funcionalidade: ${sem.join(', ')}. Elas não aparecem no filtro por funcionalidade. Proponha a classificação ao QA.`);
 }
 function gravar([arq]) {
   exigirProjeto();

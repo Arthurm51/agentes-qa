@@ -32,7 +32,7 @@ Rode `iniciar`. Se ele disser que o projeto está no formato antigo, rode `migra
 ```json
 {
   "regras": [
-    {"_novo": true, "id": "RN-003", "titulo": "...", "status": "Rascunho", "fonte": "...", "refCliente": "4.2.1 — regras.pdf p. 12", "descricao": "..."},
+    {"_novo": true, "id": "RN-003", "titulo": "...", "status": "Rascunho", "fonte": "...", "refCliente": "4.2.1 — regras.pdf p. 12", "funcionalidades": ["Busca", "Favoritos"], "descricao": "..."},
     {"id": "RN-001", "versao": 2, "descricao": "...", "condicoes": "...", "_acrescentar": {"historico": [{"mudanca": "...", "fonte": "REF 2026-12-15-cancelamento D-01"}]}}
   ],
   "duvidas": [{"_novo": true, "id": "4a", "prioridade": "Alta", "tipo": "Lacuna", "origem": "RN-003", "achado": "...", "pergunta": "..."}]
@@ -48,12 +48,13 @@ Rode `iniciar`. Se ele disser que o projeto está no formato antigo, rode `migra
 | Coleção | ID | Campos |
 |---|---|---|
 | `refinamentos` | `REF AAAA-MM-DD-assunto` ou `PROT AAAA-MM-DD-tela` | ★tipo (Refinamento, Revisão de protótipo), ★data, ★assunto, origem, participantes[], resumo[], decisoes[{id, decisao, regras, historias, quem}], pendencias[{id, assunto, responsavel, obs}], respondidas[{id, resposta, quem}], conflitos[], achados[{tipo, severidade, onde, texto}], cobertura[{tela, historia, regras, situacao}], notas |
-| `regras` | `RN-001` | ★titulo, ★versao (número; 1 se novo), ★status (Rascunho, Validada, Obsoleta), ★fonte, ★refCliente (ou `—`), ★descricao, condicoes, relacionadas[], condicoesTeste[], achados[{data, tipo, severidade, texto}], impactos[{data, mudanca, fonte, itens[{item, tipo, onde, motivo, acao}], semImpacto[], regressao[]}], historico[{versao, data, mudanca, fonte}], notas |
+| `regras` | `RN-001` | ★titulo, funcionalidades[], ★versao (número; 1 se novo), ★status (Rascunho, Validada, Obsoleta), ★fonte, ★refCliente (ou `—`), ★descricao, condicoes, relacionadas[], condicoesTeste[], achados[{data, tipo, severidade, texto}], impactos[{data, mudanca, fonte, itens[{item, tipo, onde, motivo, acao}], semImpacto[], regressao[]}], historico[{versao, data, mudanca, fonte}], notas |
 | `bugs` | `BUG-001` | ★titulo, ★status (Rascunho, Registrado no board, Corrigido, Fechado, Descartado), ★severidade, ★prioridade, ★atual, ★esperado, data, board, criterioSeveridade, criterioPrioridade, origem, regra, historia, duplicados, passos[], ambiente, evidencias, cenario, historico[{data, texto}], notas. Fechado e Descartado aparecem em "Concluídos" |
-| `duvidas` | `1`, `4a`, `4b` | ★prioridade (Alta, Média, Baixa), ★tipo, ★origem, ★achado (contexto), ★pergunta, ★status (Aberta, Respondida, Descartada), data, onde, historia, paraQuem, resposta |
+| `duvidas` | `1`, `4a`, `4b` | ★prioridade (Alta, Média, Baixa), ★tipo, ★origem, ★achado (contexto), ★pergunta, ★status (Aberta, Respondida, Descartada), funcionalidades[], data, onde, historia, paraQuem, resposta |
 | `propostas` | `ALT-1` | ★regra, ★origem, ★de, ★para, ★fonte, ★status (Pendente, Aplicada, Rejeitada), data, historia, obs |
 
 - **`origem` da dúvida** diz de onde ela veio: `RN-003`, `REF 2026-12-15-cancelamento`, `PROT ...`, `BUG-002` ou `HU-12 CA-03`. Se for RN, BUG, REF ou PROT, o item precisa existir no painel (pode ir na mesma gravação).
+- **`funcionalidades`** (ex.: `["Busca", "Favoritos"]`) alimenta o filtro das abas Regras e Dúvidas e do arquivo do PO. Siga a seção "Funcionalidades" de `skills/analise-regras/SKILL.md`. Mudar esse campo não exige versão nova da regra.
 - **Citar regra:** escreva `RN-003` ou `RN-003 v2` no texto. O painel transforma em link que abre o modal, no painel e no arquivo do PO.
 - **Textos internos:** `descricao` e `condicoes` de regra citada vão para o PO. Observação interna do QA fica em `notas`, que não vai.
 

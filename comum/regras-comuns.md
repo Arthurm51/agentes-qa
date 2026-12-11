@@ -29,7 +29,7 @@ Valem para todo sub-agente com comando (`skills/<nome>/SKILL.md` com a linha `> 
 - Use os campos de `painel.md` e, para histórias e cenários, os modelos de `<analise-regras>/modelos/`, sem mudar formato.
 
 ## Dúvidas
-- Toda dúvida que você gerar segue a seção "Registro de dúvidas" de `<analise-regras>/SKILL.md` (aba "Dúvidas em aberto", com `origem`; numeração 4a/4b, uma pergunta por item, prioridade, e NUNCA proposta de valor para parâmetro de negócio: prazos, valores, percentuais, horários, datas-limite, fusos).
+- Toda dúvida que você gerar segue a seção "Registro de dúvidas" de `<analise-regras>/SKILL.md` (aba "Dúvidas em aberto", com `origem`; numeração 4a/4b, uma pergunta por item, prioridade, `funcionalidades` pela seção "Funcionalidades" quando não vier de uma regra, e NUNCA proposta de valor para parâmetro de negócio: prazos, valores, percentuais, horários, datas-limite, fusos).
 - Divergência entre história/CA e regra segue a seção "Classificar divergência" de `<analise-regras>/SKILL.md`.
 
 ## Aprendizado

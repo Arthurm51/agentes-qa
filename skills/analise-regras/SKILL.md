@@ -48,13 +48,14 @@ Identifique o modo pelo pedido; se não estiver claro, pergunte.
 ### 1. Cadastrar regra
 - Grave a regra no painel (coleção `regras`, próximo ID livre de `ler indice`).
 - Divida as regras do documento como achar melhor (uma regra do cliente pode virar várias RN), mas preencha SEMPRE `refCliente`: a numeração original (ex.: 4.2.1), o arquivo e a página. Se uma regra do cliente virou várias RN, todas citam a mesma Ref. Se o documento não tiver numeração, use `—` e cite arquivo e página na Fonte.
+- Preencha SEMPRE `funcionalidades`, pela seção "Funcionalidades".
 - Ao ler um documento, aplique a seção "Glossário do projeto": termos novos e sinônimos encontrados viram proposta de linha para o glossário.
 - Antes de salvar, rode a análise completa (modo 3) só sobre a regra nova e contra as existentes.
 - Registre em `qa/historico/changelog.md`.
 
 ### 2. Alterar regra
 - Mostre o diff: o que saiu, o que entrou, o que mudou de sentido.
-- Incremente a versão e acrescente a entrada em `historico` (o script guarda o texto anterior). Confira se a mudança atinge `descricao`, `condicoes` ou os dois.
+- Incremente a versão e acrescente a entrada em `historico` (o script guarda o texto anterior). Confira se a mudança atinge `descricao`, `condicoes` ou os dois, e se muda as `funcionalidades`.
 - Analise impacto: quais regras, histórias, decisões de refinamento e casos de teste podem ser afetados. Se houver cenários (`qa/cenarios/`) ou bugs ligados à regra, sugira rodar `/agentes-qa:impacto` (em outra conversa) para o impacto completo e a regressão.
 - Aponte se a alteração contradiz uma decisão de refinamento registrada no painel.
 - A fonte da alteração é obrigatória: uma decisão de refinamento (`REF AAAA-MM-DD-assunto D-xx`) ou uma resposta do PO (dúvida #x). Se eu pedir a alteração diretamente, pergunte qual é a fonte (decisão, resposta do PO ou documento oficial) antes de gravar. Nunca use apenas uma história ou critério de aceite como fonte.
@@ -198,6 +199,14 @@ Mostre no chat a tabela de achados, peça confirmação e grave:
 - Status: Aberta, Respondida ou Descartada. Ao registrar uma resposta, preencha `resposta` com a fonte (quem respondeu e quando) e proponha a alteração da regra afetada (modo 2).
 - Quando eu pedir a pauta do refinamento, liste as dúvidas Abertas ordenadas por prioridade e agrupadas por "Para quem".
 
+## Funcionalidades (filtro do painel e do arquivo do PO)
+`funcionalidades` é a lista das partes do sistema de que a regra trata: ação ou tela (ex.: regra da busca na tela de favoritos → "Busca" e "Favoritos"). No filtro, marcar várias mostra só o que tem todas.
+- Uma regra pode ter várias. Marque só o que o texto dela trata; uma tela citada de passagem não conta.
+- Nomes curtos, no singular quando couber, como o cliente chama. Antes de criar um nome, veja a lista em `ler indice` e o glossário e reutilize o que existir: nunca dois nomes para a mesma coisa ("Busca" e "Pesquisa"). Não use nomes que servem para tudo ("Geral", "Sistema").
+- Dúvida e proposta herdam as funcionalidades das regras citadas na origem. Preencha `funcionalidades` na dúvida só quando ela não vier de uma regra, ou quando tratar de só parte das funcionalidades da regra.
+- Mostre as funcionalidades na tabela de confirmação, junto com o resto. É classificação do QA, não decisão de negócio: na dúvida, pergunte ao QA.
+- **Regras sem funcionalidade** (aviso do `iniciar`): uma vez por conversa, depois de atender o pedido, proponha a tabela `Regra | Funcionalidades` para todas elas e grave só com minha confirmação.
+
 ## Revisão final (antes de entregar qualquer análise)
 Percorra de novo a checklist de Lacuna item a item para cada regra analisada e confirme que nenhum item ficou sem verificação. Confira também:
 - Nenhuma pergunta tem mais de um ponto de interrogação, nem trata de mais de um tema (ex.: "teto de desconto" e "valor mínimo do pedido" na mesma pergunta viram duas linhas).
@@ -208,6 +217,7 @@ Percorra de novo a checklist de Lacuna item a item para cada regra analisada e c
 - No máximo 8 perguntas prioritárias.
 - Toda dúvida tem `origem` e contexto em `achado`, e a resposta termina com o placar e o aviso do botão do PO.
 - Toda dúvida de conflito está como Alta.
+- Toda regra gravada tem `funcionalidades`, com nomes já usados no projeto quando existirem.
 - Nenhuma pergunta de negócio foi feita ao QA no chat; todas estão nas dúvidas para o PO.
 - Nenhum refinamento foi dado como fechado sem passar pelo Fechamento do refinamento.
 - Tudo o que apareceu no chat como dúvida, proposta ou achado foi gravado no painel, com os mesmos números. Nenhum arquivo solto foi gerado.

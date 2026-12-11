@@ -48,6 +48,11 @@ details.card>.body{border-top:1px solid var(--bd)}
 .tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#f1f2f4;color:#374151;white-space:nowrap}
 .tag.Alta,.tag.Crítica{background:var(--alta-bg);color:var(--alta)}.tag.Média{background:var(--media-bg);color:var(--media)}.tag.Baixa{background:var(--baixa-bg);color:var(--baixa)}
 .tag.tipo{background:var(--ac-bg);color:#24438f}
+.tag.func{background:#e3f3f0;color:#0f5c53;white-space:normal}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.chips button{border-radius:999px;padding:4px 12px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--ac-tx);font-weight:600}
+.chips button[aria-pressed=true] .n{background:none;color:inherit}
 .lbl{font-size:12px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.03em;margin-top:12px}
 .body>.lbl:first-child{margin-top:0}
 .txt{white-space:pre-wrap}
@@ -135,13 +140,26 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
     var pag = paleta(bg, texto || legivel(bg)), txCx = texto && contraste(texto, card) >= 4.5 ? texto : legivel(card), cx = paleta(card, txCx);
     pag.bg = bg;
     cx.card = cx.campo = card; cx.suave = mistura(card, txCx, .05); cx["campo-bd"] = mistura(card, txCx, .24);
-    document.head.appendChild(el("style", {text:css(":root", bg, pag, "") + css(".card,.vazio,dialog,.bar input", card, cx, "color:var(--tx)")}));
+    document.head.appendChild(el("style", {text:css(":root", bg, pag, "") + css(".card,.vazio,dialog,.bar input,.chips button", card, cx, "color:var(--tx)")}));
   })();
   var regra = {}; arr(D.regras).forEach(function(r){ regra[r.id] = r; });
   var conhecidos = {};
   ["refinamentos","regras","bugs"].forEach(function(c){ arr(D[c]).forEach(function(x){ conhecidos[x.id] = c; }); });
 
   // Transforma citações (RN, BUG, REF, PROT) em botões. Sempre como texto, nunca como HTML.
+  // Funcionalidades da dúvida: as dela; se não tiver, as das regras de onde ela veio.
+  function funcDe(textos){
+    var out = [];
+    (textos.join(" ").match(/\bRN-\d+/gi) || []).forEach(function(id){ var r = regra[id.toUpperCase()]; arr(r && r.funcionalidades).forEach(function(f){ if (out.indexOf(f) < 0) out.push(f); }); });
+    return out;
+  }
+  function funcDuvida(d){
+    if (arr(d.funcionalidades).length) return d.funcionalidades;
+    var f = funcDe([d.origem, d.onde]);
+    return f.length ? f : funcDe([d.achado, d.pergunta]);
+  }
+  function tagsFunc(l){ return arr(l).map(function(f){ return tag(f, "func"); }); }
+
   var RE = /\b(RN-\d+)(?:\s+v(\d+))?|\bBUG-\d+|\b(?:REF|PROT) \d{4}-\d{2}-\d{2}-[\p{L}\p{N}-]+/giu;
   function rico(t){
     var f = document.createDocumentFragment(), s = String(t == null ? "" : t), i = 0, m, re = new RegExp(RE.source, RE.flags);
@@ -231,7 +249,9 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
       var linha = (h.versao ? "v" + h.versao + " " : "") + (h.data ? "(" + h.data + "): " : "") + (h.mudanca || "") + (h.fonte ? " — fonte: " + h.fonte : "");
       return el("div", {}, [rico(linha), h.textoAnterior ? el("details", {}, [el("summary", {text:"Ver texto anterior"}), txt(h.textoAnterior, "q")]) : null]);
     }));
-    pReg.appendChild(item(r.id, r.titulo, [tag("v" + r.versao), tag(r.status, "tipo")], corpo));
+    var no = item(r.id, r.titulo, tagsFunc(r.funcionalidades).concat([tag("v" + r.versao), tag(r.status, "tipo")]), corpo);
+    no.func = arr(r.funcionalidades);
+    pReg.appendChild(no);
   });
   if (!arr(D.regras).length) pReg.appendChild(vazio("Nenhuma regra cadastrada."));
 
@@ -260,10 +280,12 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
   baixar.addEventListener("click", exportar);
   pDuv.appendChild(el("div", {cls:"bar"}, [baixar, el("span", {cls:"meta", text: abertas.length + " dúvida(s)" + (pendentes.length ? " e " + pendentes.length + " proposta(s) de alteração" : "") + " no arquivo"})]));
   abertas.forEach(function(d){
-    pDuv.appendChild(el("article", {cls:"card item " + d.prioridade, id:"i-#" + d.id}, [el("div", {cls:"body"}, junta(
-      [el("div", {cls:"bar", style:"margin:0 0 8px;gap:8px"}, [el("span", {cls:"cid", text:"#" + d.id}), tag(d.tipo, "tipo"), tag("Prioridade " + d.prioridade, d.prioridade), tag(d.historia), tag(d.data)])],
+    var no = el("article", {cls:"card item " + d.prioridade, id:"i-#" + d.id}, [el("div", {cls:"body"}, junta(
+      [el("div", {cls:"bar", style:"margin:0 0 8px;gap:8px"}, [el("span", {cls:"cid", text:"#" + d.id}), tag(d.tipo, "tipo"), tag("Prioridade " + d.prioridade, d.prioridade), tag(d.historia), tag(d.data)].concat(tagsFunc(funcDuvida(d))))],
       [el("div", {cls:"meta"}, [el("strong", {text:"Origem: "}), rico(d.origem), d.onde && d.onde !== d.origem ? rico(" · Onde: " + d.onde) : null, d.paraQuem ? rico(" · Para: " + d.paraQuem) : null])],
-      d.achado && d.achado !== "—" ? bloco("Achado", d.achado) : [], bloco("Pergunta", d.pergunta, "q"), bloco("Observação", d.resposta)))]));
+      d.achado && d.achado !== "—" ? bloco("Achado", d.achado) : [], bloco("Pergunta", d.pergunta, "q"), bloco("Observação", d.resposta)))]);
+    no.func = funcDuvida(d);
+    pDuv.appendChild(no);
   });
   if (!abertas.length) pDuv.appendChild(vazio("Nenhuma dúvida em aberto."));
 
@@ -295,11 +317,11 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
   }
   function dadosPO(){
     var achados = pendentes.map(function(p){
-      return {id:p.id, tipo:"Mudança confirmada", severidade:"Média", onde:p.regra + " · Fonte: " + p.fonte, achado:"Texto atual: " + p.de, pergunta:p.para, historia:p.historia, categoria:"proposta"};
+      return {id:p.id, tipo:"Mudança confirmada", severidade:"Média", onde:p.regra + " · Fonte: " + p.fonte, achado:"Texto atual: " + p.de, pergunta:p.para, historia:p.historia, funcionalidades:funcDe([p.regra]), categoria:"proposta"};
     }).concat(abertas.map(function(d){
       var onde = d.onde || d.origem;
       if (onde.indexOf(d.origem) < 0) onde += " · Origem: " + d.origem;
-      return {id:d.id, tipo:d.tipo, severidade:d.prioridade, onde:onde, achado:d.achado + (d.resposta ? "\nObservação: " + d.resposta : ""), pergunta:d.pergunta, historia:d.historia, categoria:"duvida"};
+      return {id:d.id, tipo:d.tipo, severidade:d.prioridade, onde:onde, achado:d.achado + (d.resposta ? "\nObservação: " + d.resposta : ""), pergunta:d.pergunta, historia:d.historia, funcionalidades:funcDuvida(d), categoria:"duvida"};
     }));
     function n(p){ return abertas.filter(function(d){ return d.prioridade === p; }).length; }
     var regras = regrasCitadas(achados.reduce(function(a, x){ return a.concat(x.onde, x.achado, x.pergunta); }, []));
@@ -344,7 +366,9 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
   // ---- Abas e filtro ----
   var ABAS = [["refinamentos", "Refinamentos", arr(D.refinamentos).length], ["regras", "Regras de negócio", arr(D.regras).length],
     ["bugs", "Bugs", arr(D.bugs).filter(function(b){ return !concluido(b); }).length], ["duvidas", "Dúvidas em aberto", abertas.length], ["sobre", "Sobre o projeto"]];
-  var atual;
+  var atual, filtros = {};
+  criarFiltro("regras");
+  criarFiltro("duvidas");
   ABAS.forEach(function(a, i){
     var b = el("button", {type:"button", role:"tab", id:"t-" + a[0], "aria-controls":"p-" + a[0]}, [a[1], a.length > 2 ? el("span", {cls:"n", text:String(a[2])}) : null]);
     b.addEventListener("click", function(){ abrir(a[0]); });
@@ -366,11 +390,46 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
   function semAcento(s){ return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(); }
   function filtrar(){
     var q = semAcento($("busca").value.trim());
-    document.querySelectorAll("#p-" + atual + " .item").forEach(function(x){ x.hidden = !!q && semAcento(x.textContent).indexOf(q) < 0; });
+    var F = filtros[atual], sel = F ? F.sel : [], itens = [].slice.call(document.querySelectorAll("#p-" + atual + " .item")), vis = 0;
+    function texto(x){ return !q || semAcento(x.textContent).indexOf(q) >= 0; }
+    itens.forEach(function(x){ x.hidden = !(texto(x) && temTodas(x, sel)); if (!x.hidden) vis++; });
+    if (F){
+      var base = itens.filter(texto);
+      F.chips.forEach(function(c){
+        var on = sel.indexOf(c.nome) >= 0, n = base.filter(function(x){ return temTodas(x, on ? sel : sel.concat([c.nome])); }).length;
+        c.n.textContent = String(n);
+        c.b.setAttribute("aria-pressed", String(on));
+        c.b.disabled = !on && !n;
+      });
+      F.limpar.hidden = !sel.length;
+      F.semRes.hidden = vis > 0;
+    }
+  }
+
+  // ---- Filtro por funcionalidade: marcar várias mostra só o que tem todas ----
+  function temTodas(x, sel){ return sel.every(function(s){ return s === "" ? !x.func.length : x.func.indexOf(s) >= 0; }); }
+  function criarFiltro(aba){
+    var sec = $("p-" + aba), itens = [].slice.call(sec.querySelectorAll(".item")), nomes = [];
+    itens.forEach(function(x){ x.func.forEach(function(f){ if (nomes.indexOf(f) < 0) nomes.push(f); }); });
+    if (!nomes.length) return;
+    nomes.sort(function(a, b){ return a.localeCompare(b, "pt-BR"); });
+    if (itens.some(function(x){ return !x.func.length; })) nomes.push("");
+    var F = {sel:[], semRes:vazio("Nenhum item com esses filtros."), limpar:el("button", {type:"button", text:"Limpar"})};
+    F.chips = nomes.map(function(nome){
+      var n = el("span", {cls:"n"}), b = el("button", {type:"button", "aria-pressed":"false"}, [nome || "Sem funcionalidade", n]);
+      b.addEventListener("click", function(){ var i = F.sel.indexOf(nome); if (i < 0) F.sel.push(nome); else F.sel.splice(i, 1); filtrar(); });
+      return {nome:nome, b:b, n:n};
+    });
+    F.limpar.addEventListener("click", function(){ F.sel = []; filtrar(); });
+    sec.insertBefore(el("div", {cls:"chips", role:"group", "aria-label":"Filtrar por funcionalidade"}, [el("span", {cls:"meta", text:"Funcionalidade:"})].concat(F.chips.map(function(c){ return c.b; }), [F.limpar])), itens[0]);
+    F.semRes.hidden = true;
+    sec.appendChild(F.semRes);
+    filtros[aba] = F;
   }
   $("busca").addEventListener("input", filtrar);
   function irPara(id){
     $("busca").value = "";
+    if (filtros[conhecidos[id]]) filtros[conhecidos[id]].sel = [];
     abrir(conhecidos[id]);
     var e = $("i-" + id); if (!e) return;
     e.open = true; e.scrollIntoView({block:"start"}); e.classList.add("alvo");

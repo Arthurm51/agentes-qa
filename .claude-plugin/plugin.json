@@ -1,6 +1,6 @@
 {
   "name": "agentes-qa",
   "description": "Agentes de QA (Shift Left): análise de regras de negócio, refinamentos e histórias, com estrutura de projeto padronizada e aprendizado compartilhado entre projetos.",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "author": { "name": "Arthur" }
 }
