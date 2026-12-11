@@ -19,7 +19,8 @@ Caminhos relativos à pasta do projeto aberto. "Origem" diz de onde vem o conte�
 | `qa/cenarios/<épico>/` | livre | criada pelo tester, uma por épico, com os `.feature` | v10 |
 | `qa/glossario.md` | tabela | `<analise-regras>/modelos/glossario.md` | v7 |
 | `painel-qa.html` | painel | `comum/painel.mjs` | v8 |
-| `qa/dados.js` | painel | `comum/painel.mjs` (regras, refinamentos, bugs, dúvidas e propostas) | v8 |
+| `qa/dados.js` | painel | `comum/painel.mjs` (regras, refinamentos, bugs, dúvidas, propostas e atualizações de regras) | v8 |
+| `qa/documentos/` | livre | criada pelo script, com os PDFs atualizados pelo PO | v11 |
 | `guia-qa.html` | guia | `comum/painel.mjs guia` (modelo em `<analise-regras>/modelos/guia.html`) | v9 |
 
 Tipos:

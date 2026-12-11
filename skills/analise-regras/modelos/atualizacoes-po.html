@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atualizações de regras</title>
+<!--
+  MODELO DAS ATUALIZAÇÕES DE REGRAS PARA O PO
+  Vai embutido no painel-qa.html. O botão da aba "Atualizações de regras" troca SOMENTE o JSON abaixo e baixa o arquivo.
+  O estilo é o mesmo do relatorio-po.html (o painel.mjs copia de lá).
+-->
+<script type="application/json" id="dados">
+{"assunto": "Exemplo", "data": "2026-01-01", "itens": [], "regras": {}}
+</script>
+<style>
+%%CSS_PO%%
+.box ol{margin:0;padding-left:20px}
+.doc>h2{overflow-wrap:anywhere}
+.txt{white-space:pre-wrap}
+.anexo{border:1px dashed #9aa4b5;border-radius:var(--r);background:var(--card);padding:14px 16px;margin-bottom:12px}
+.anexo.ok{border:1px solid #9fd1ad;background:#f4fbf6}
+.anexo .lin{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="erro" class="box err" style="display:none"></div>
+  <header><h1 id="assunto"></h1><div class="meta" id="meta"></div></header>
+
+  <h2>Como fazer</h2>
+  <div class="box">
+    <ol>
+      <li>Altere cada regra abaixo no documento original (Confluence, Jira ou onde ela estiver).</li>
+      <li>Marque aqui o que você alterou.</li>
+      <li>Baixe o PDF do documento já atualizado e anexe no fim da lista de cada documento.</li>
+      <li>Preencha seu nome, clique em "Exportar respostas" e envie o arquivo ao QA. O PDF vai dentro dele.</li>
+    </ol>
+  </div>
+
+  <h2>Visão geral</h2>
+  <div class="grid kpis" id="kpis"></div>
+
+  <h2>Alterações pedidas</h2>
+  <div class="box">
+    <div class="progress"><strong id="progTxt"></strong><div class="track"><div class="fill" id="progBar"></div></div></div>
+    <div class="chips" id="fFunc" role="group" aria-label="Filtrar por funcionalidade" style="display:none"><span class="onde">Funcionalidade (marque uma ou mais):</span></div>
+    <div class="filters">
+      <label>Resposta<select id="fSt"><option value="">Todas</option><option value="pend">Pendentes</option><option value="resp">Respondidas</option></select></label>
+      <label>Regra<select id="fRegra"><option value="">Todas</option></select></label>
+      <button type="button" id="limpar">Limpar filtros</button>
+    </div>
+  </div>
+  <div id="vazio" class="empty" style="display:none">Nenhuma alteração com esses filtros.</div>
+  <div id="docs"></div>
+
+  <h2>Identificação</h2>
+  <div class="box">
+    <div class="ident">
+      <label>Respondido por<input type="text" id="quem" placeholder="Seu nome" autocomplete="name"></label>
+      <label>Data<input type="text" id="quando" readonly></label>
+    </div>
+    <div class="err" id="expErr" role="alert" style="display:none"></div>
+    <div style="margin-top:14px"><button type="button" class="primary" id="exportar">Exportar respostas</button></div>
+    <div class="meta" style="margin-top:8px">As respostas ficam salvas neste navegador, mas o PDF anexado não: anexe e exporte sem fechar a página.</div>
+  </div>
+  <div class="toast" id="toast">Respostas salvas</div>
+</div>
+<dialog id="dlg" aria-labelledby="dlgTit"><div class="dlg"><button type="button" class="fechar" id="dlgX" aria-label="Fechar">✕</button><h2 id="dlgTit"></h2><div id="dlgCorpo"></div></div></dialog>
+
+<script>
+(function(){
+  "use strict";
+  var DEC = [["Alterado","Alterei no documento"],["Não alterar","Não vou alterar"],["Precisa discutir","Precisa discutir"]];
+  var COR = {"Alterado":["on-Aceito"," ok"],"Não alterar":["on-Rejeitado"," rej"],"Precisa discutir":["on-Precisa"," disc"]};
+  var MAX = 25 * 1024 * 1024;
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs, kids){
+    var e = document.createElement(tag);
+    for (var k in (attrs || {})){ if (k === "text") e.textContent = attrs[k]; else if (k === "rico") e.appendChild(rico(attrs[k])); else if (k === "cls") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    (kids || []).forEach(function(c){ if (c != null) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function hoje(){ var d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function slug(s){ return String(s||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "projeto"; }
+
+  var D;
+  try { D = JSON.parse($("dados").textContent); }
+  catch(e){ $("erro").style.display="block"; $("erro").textContent = "Não foi possível ler os dados (" + e.message + "). Avise o QA."; return; }
+  var A = D.itens || [], RG = D.regras || {};
+
+  // Cada número de regra abre o texto dela.
+  function rico(t){
+    var f = document.createDocumentFragment(), s = String(t == null ? "" : t), re = /\b(RN-\d+)(?:\s+v\d+)?/gi, i = 0, m;
+    while ((m = re.exec(s))){
+      var id = m[1].toUpperCase(); if (!RG[id]) continue;
+      f.appendChild(document.createTextNode(s.slice(i, m.index))); f.appendChild(botaoRegra(id, m[0])); i = re.lastIndex;
+    }
+    f.appendChild(document.createTextNode(s.slice(i)));
+    return f;
+  }
+  function botaoRegra(id, texto){ var b = el("button",{type:"button",cls:"rn",text:texto}); b.addEventListener("click", function(){ abrirRegra(id); }); return b; }
+  function abrirRegra(id){
+    var r = RG[id], c = $("dlgCorpo");
+    $("dlgTit").textContent = id + " — " + (r.titulo || "");
+    c.textContent = "";
+    c.appendChild(el("div",{cls:"meta",text:"Versão " + r.versao + " · Ref. do cliente: " + (r.refCliente || "—")}));
+    c.appendChild(el("div",{cls:"aviso",text:"Este é o texto já combinado, registrado pelo QA. O documento original ainda precisa ficar de acordo com ele."}));
+    [["Descrição", r.descricao], ["Condições e resultados", r.condicoes]].forEach(function(x){ if (x[1]){ c.appendChild(el("div",{cls:"lbl",text:x[0]})); c.appendChild(el("div",{cls:"txt",rico:x[1]})); } });
+    if (!$("dlg").open) $("dlg").showModal();
+    $("dlg").scrollTop = 0;
+  }
+  $("dlgX").addEventListener("click", function(){ $("dlg").close(); });
+  $("dlg").addEventListener("click", function(e){ if (e.target === $("dlg")) $("dlg").close(); });
+
+  var CHAVE = "atualizacoes-po:" + slug(D.assunto) + ":" + D.data + ":" + JSON.stringify(A).length, S = {respostas:{}, quem:""}, tt;
+  try { var x = JSON.parse(localStorage.getItem(CHAVE) || "null"); if (x) S = {respostas:x.respostas || {}, quem:x.quem || ""}; } catch(e){}
+  function salvar(){ try { localStorage.setItem(CHAVE, JSON.stringify(S)); var t=$("toast"); t.classList.add("show"); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove("show");},1200); } catch(e){} }
+  function respondido(id){ return !!(S.respostas[id] && S.respostas[id].decisao); }
+  function funcs(a){ return a.funcionalidades || []; }
+  function regrasDe(a){ return (a.regra.match(/RN-\d+/gi) || []).map(function(r){ return r.toUpperCase(); }); }
+  function unicos(l){ return l.filter(function(x,i){ return l.indexOf(x) === i; }); }
+
+  document.title = D.assunto;
+  $("assunto").textContent = D.assunto;
+  $("meta").textContent = "Data: " + D.data;
+  var docs = unicos(A.map(function(a){ return a.documento; })), regras = unicos([].concat.apply([], A.map(regrasDe))).sort(), kpi = el("div",{cls:"n"});
+  [["Alterações", A.length], ["Regras", regras.length], ["Documentos", docs.length]].forEach(function(k){ $("kpis").appendChild(el("div",{cls:"kpi"},[el("div",{cls:"n",text:String(k[1])}), el("div",{cls:"l",text:k[0]})])); });
+  $("kpis").appendChild(el("div",{cls:"kpi"},[kpi, el("div",{cls:"l",text:"Respondidas"})]));
+  regras.forEach(function(r){ $("fRegra").appendChild(el("option",{value:r,text:r})); });
+
+  var fSel = [], chips = [];
+  function temTodas(a, sel){ return sel.every(function(s){ return s === "" ? !funcs(a).length : funcs(a).indexOf(s) >= 0; }); }
+  var nomes = unicos([].concat.apply([], A.map(funcs))).sort(function(x,y){ return x.localeCompare(y,"pt-BR"); });
+  if (nomes.length){
+    if (A.some(function(a){ return !funcs(a).length; })) nomes.push("");
+    $("fFunc").style.display = "";
+    nomes.forEach(function(nome){
+      var n = el("b"), b = el("button",{type:"button","aria-pressed":"false"},[nome || "Sem funcionalidade", n]);
+      b.addEventListener("click", function(){ var i = fSel.indexOf(nome); if (i < 0) fSel.push(nome); else fSel.splice(i,1); filtrar(); });
+      chips.push({nome:nome,b:b,n:n}); $("fFunc").appendChild(b);
+    });
+  }
+
+  var cards = {}, anexos = {}, secoes = {};
+  docs.forEach(function(doc){
+    var sec = el("section",{cls:"doc"},[el("h2",{text:"Documento: " + doc})]);
+    secoes[doc] = sec;
+    A.filter(function(a){ return a.documento === doc; }).forEach(function(a){ sec.appendChild(cartao(a)); });
+    sec.appendChild(caixaAnexo(doc));
+    $("docs").appendChild(sec);
+  });
+  function bloco(t, v, cls){ return v ? [el("div",{cls:"lbl",text:t}), el("div",{cls:cls || "txt",rico:v})] : []; }
+  function cartao(a){
+    var r = S.respostas[a.id] || {}, st = el("span",{cls:"tag st"}), dec = el("div",{cls:"dec",role:"radiogroup","aria-label":"Resposta para " + a.id}), labels = [];
+    DEC.forEach(function(d){
+      var inp = el("input",{type:"radio",name:"dec-"+a.id,value:d[0]}), lab = el("label",{},[inp, el("span",{text:d[1]})]);
+      inp.checked = r.decisao === d[0]; labels.push(lab); dec.appendChild(lab);
+      inp.addEventListener("change", function(){ atualizar(a.id, {decisao:d[0]}); });
+    });
+    var ta = el("textarea",{"aria-label":"Observação para " + a.id, placeholder:"Observação (opcional)"});
+    ta.value = r.texto || "";
+    ta.addEventListener("input", function(){ atualizar(a.id, {texto:ta.value}); });
+    var card = el("article",{cls:"card"},[].concat(
+      [el("div",{cls:"chead"},[el("span",{cls:"cid",text:a.id}), el("span",{cls:"tag tipo",rico:a.regra})].concat(funcs(a).map(function(f){ return el("span",{cls:"tag func",text:f}); }), [st]))],
+      [el("div",{cls:"onde",rico:"Onde: " + a.onde})],
+      a.faltou ? [el("div",{cls:"aviso"},[el("strong",{text:"Faltou na última versão enviada: "}), rico(a.faltou)])] : [],
+      bloco("Como está hoje no documento", a.atual), bloco("O que alterar", a.alterar, "q txt"), bloco("Está pronto quando", a.pronto), bloco("De onde veio", a.origem),
+      [el("div",{cls:"resp"},[el("div",{cls:"lbl",text:"Sua resposta"}), dec, ta])]));
+    cards[a.id] = {card:card, st:st, labels:labels};
+    pintar(a.id);
+    return card;
+  }
+  function caixaAnexo(doc){
+    var inp = el("input",{type:"file",accept:".pdf,application/pdf","aria-label":"Anexar o PDF atualizado de " + doc}), info = el("span"), tirar = el("button",{type:"button",text:"Remover"}), err = el("div",{cls:"err",role:"alert"});
+    var cx = el("div",{cls:"anexo"},[el("strong",{text:"PDF atualizado deste documento"}), el("div",{cls:"meta",text:"Anexe depois de fazer todas as alterações desta lista."}), el("div",{cls:"lin"},[inp, info, tirar]), err]);
+    tirar.style.display = "none";
+    function limpa(){ delete anexos[doc]; inp.value = ""; inp.style.display = ""; info.textContent = ""; tirar.style.display = "none"; cx.classList.remove("ok"); }
+    tirar.addEventListener("click", limpa);
+    inp.addEventListener("change", function(){
+      var f = inp.files[0]; err.textContent = ""; if (!f) return;
+      if (f.size > MAX){ limpa(); err.textContent = "O PDF tem mais de 25 MB. Gere um arquivo menor ou envie o PDF separado ao QA."; return; }
+      var fr = new FileReader();
+      fr.onerror = function(){ limpa(); err.textContent = "Não foi possível ler o arquivo. Tente de novo."; };
+      fr.onload = function(){
+        var b64 = String(fr.result).split(",")[1] || "";
+        if (b64.slice(0, 6) !== "JVBERi"){ limpa(); err.textContent = "Este arquivo não é um PDF."; return; }
+        anexos[doc] = {documento:doc, arquivo:f.name, pdf:b64};
+        inp.style.display = "none"; tirar.style.display = ""; info.textContent = "✓ " + f.name; cx.classList.add("ok"); $("expErr").style.display = "none"; exportado = false;
+      };
+      fr.readAsDataURL(f);
+    });
+    return cx;
+  }
+  function pintar(id){
+    var c = cards[id], r = S.respostas[id] || {}, cor = COR[r.decisao], op = DEC.filter(function(d){ return d[0] === r.decisao; })[0];
+    c.labels.forEach(function(l){ l.className = l.querySelector("input").checked && cor ? cor[0] : ""; });
+    c.st.textContent = op ? op[1] : "Pendente"; c.st.className = "tag st" + (cor ? cor[1] : "");
+    c.card.classList.toggle("done", !!op);
+  }
+  function atualizar(id, mud){
+    var r = S.respostas[id] || {}; for (var k in mud) r[k] = mud[k];
+    S.respostas[id] = r; exportado = false; $("expErr").style.display = "none";
+    salvar(); pintar(id); progresso(); filtrar();
+  }
+  function progresso(){
+    var n = A.filter(function(a){ return respondido(a.id); }).length;
+    $("progTxt").textContent = kpi.textContent = n + "/" + A.length;
+    $("progTxt").textContent = n + " de " + A.length + " respondidas";
+    $("progBar").style.width = (A.length ? Math.round(n / A.length * 100) : 0) + "%";
+  }
+  function filtrar(){
+    var st = $("fSt").value, rg = $("fRegra").value, base = [], vis = 0, porDoc = {};
+    A.forEach(function(a){
+      var ok = (!rg || regrasDe(a).indexOf(rg) >= 0) && (!st || (st === "resp") === respondido(a.id));
+      if (ok) base.push(a);
+      ok = ok && temTodas(a, fSel);
+      cards[a.id].card.style.display = ok ? "" : "none";
+      if (ok){ vis++; porDoc[a.documento] = true; }
+    });
+    chips.forEach(function(c){
+      var on = fSel.indexOf(c.nome) >= 0, n = base.filter(function(a){ return temTodas(a, on ? fSel : fSel.concat([c.nome])); }).length;
+      c.n.textContent = String(n); c.b.setAttribute("aria-pressed", String(on)); c.b.disabled = !on && !n;
+    });
+    // Documento sem item visível some, mas a caixa de anexo fica quando não há filtro de funcionalidade ou regra.
+    docs.forEach(function(d){ secoes[d].style.display = porDoc[d] || (!rg && !fSel.length) ? "" : "none"; });
+    $("vazio").style.display = A.length && !vis ? "" : "none";
+  }
+  ["fSt","fRegra"].forEach(function(id){ $(id).addEventListener("change", filtrar); });
+  $("limpar").addEventListener("click", function(){ $("fSt").value = ""; $("fRegra").value = ""; fSel = []; filtrar(); });
+
+  $("quando").value = hoje();
+  $("quem").value = S.quem;
+  $("quem").addEventListener("input", function(){ S.quem = $("quem").value; $("expErr").style.display = "none"; salvar(); });
+
+  var exportado = true;
+  window.addEventListener("beforeunload", function(e){ if (!exportado && Object.keys(anexos).length){ e.preventDefault(); e.returnValue = ""; } });
+  function erro(t){ $("expErr").textContent = t; $("expErr").style.display = "block"; }
+  $("exportar").addEventListener("click", function(){
+    var nome = $("quem").value.trim();
+    if (!nome){ erro("Preencha seu nome antes de exportar."); $("quem").focus(); return; }
+    var semPdf = docs.filter(function(d){ return !anexos[d] && A.some(function(a){ return a.documento === d && (S.respostas[a.id] || {}).decisao === "Alterado"; }); });
+    if (semPdf.length){ erro("Anexe o PDF atualizado de: " + semPdf.join(", ") + "."); return; }
+    var resp = A.filter(function(a){ return respondido(a.id) || (S.respostas[a.id] || {}).texto; }).map(function(a){ var r = S.respostas[a.id]; return {id:a.id, decisao:r.decisao || null, texto:r.texto || ""}; });
+    var lista = docs.filter(function(d){ return anexos[d]; }).map(function(d){ return anexos[d]; });
+    if (!resp.length && !lista.length){ erro("Responda ao menos uma alteração antes de exportar."); return; }
+    var blob = new Blob([JSON.stringify({tipo:"atualizacoes-regras", assunto:D.assunto, respondidoPor:nome, data:hoje(), respostas:resp, documentos:lista})], {type:"application/json"});
+    var a = el("a",{href:URL.createObjectURL(blob), download:slug(D.assunto) + "-" + hoje() + ".json"});
+    document.body.appendChild(a); a.click(); exportado = true;
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  });
+  progresso(); filtrar();
+})();
+</script>
+</body>
+</html>

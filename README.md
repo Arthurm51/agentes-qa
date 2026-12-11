@@ -13,12 +13,13 @@ Os arquivos ficam só neste computador. Quando o agente estiver estável, a idei
 - `comum/regras-comuns.md` — regras que todos os sub-agentes seguem (papel fixo, isolamento, fontes, confirmação, aprendizado)
 - `agents/` — ajudantes internos SOMENTE LEITURA, chamados pelas skills (você não os chama):
   - `analista-regras.md` — lê a base inteira e devolve os achados (usado pela analise-regras nos modos 3 e 5)
+  - `conferente-documento.md` — confere o PDF atualizado pelo PO contra o que foi pedido (usado pela analise-regras no modo 11)
   - `rastreador-impacto.md` — acha tudo que referencia uma regra que mudou (usado pela skill impacto)
 - `skills/prototipo/`, `skills/impacto/`, `skills/tester/`, `skills/bugs/`, `skills/personalizacao/` — os sub-agentes com comando (veja "Sub-agentes e comandos")
 - `skills/analise-regras/` — a skill principal (conversa com você, grava e pede confirmações)
   - `SKILL.md` — instruções do agente
   - `aprendizados.md` — lições genéricas compartilhadas entre projetos
-  - `modelos/` — fonte única dos modelos: **painel** (`painel.html`), **HTML do PO** (`relatorio-po.html`, embutido no painel), logo provisório (`logo.svg`), **documento-guia** (`guia.html`), história, glossário, changelog, índices, `cenario.feature` e `agente-projeto.md`
+  - `modelos/` — fonte única dos modelos: **painel** (`painel.html`), **HTMLs do PO** (`relatorio-po.html`, das dúvidas, e `atualizacoes-po.html`, das atualizações de regras; embutidos no painel), logo provisório (`logo.svg`), **documento-guia** (`guia.html`), história, glossário, changelog, índices, `cenario.feature` e `agente-projeto.md`
 - `skills/novo-projeto/` — cria um cliente novo ou atualiza a estrutura de um projeto (`/agentes-qa:novo-projeto`; antigo preparar-qa)
   - `SKILL.md` — instruções
   - `molde/` — o molde de projeto: `VERSAO.md` (versão atual + histórico), `estrutura.md` (o que o projeto deve ter) e `CLAUDE.md` (seção de QA)
@@ -36,7 +37,7 @@ Cada comando fixa um papel na conversa: a primeira resposta diz "A partir de ago
 
 | Sub-agente | Comando | O que faz | Grava em (com sua confirmação) |
 |---|---|---|---|
-| Analista de regras | `/agentes-qa:analise-regras` | Regras, refinamentos, histórias, critérios de aceite, respostas do PO | painel (Refinamentos, Regras e Dúvidas) e `qa/historias/` |
+| Analista de regras | `/agentes-qa:analise-regras` | Regras, refinamentos, histórias, critérios de aceite, respostas do PO, atualização do documento de regras | painel (Refinamentos, Regras, Dúvidas e Atualizações de regras) e `qa/historias/` |
 | Revisor de protótipo | `/agentes-qa:prototipo` | Confere prints (ou Figma, se houver conector do Figma ativo) contra regras e CAs | painel (Refinamentos, como "Revisão de protótipo", e Dúvidas) |
 | Análise de impacto | `/agentes-qa:impacto` | Quando uma regra muda: histórias, CAs, cenários, bugs e decisões a rever, e a regressão | painel (na regra e em Dúvidas) |
 | Gerador de cenários (Tester) | `/agentes-qa:tester` | Gherkin a partir das regras e CAs, com tags `@CEN @RN @HU-XXX-CA-0X`. Inglês por padrão; outro idioma via "Ajustes" do `qa/agente-projeto.md` | `qa/cenarios/<épico>/HU-XXX.feature` (ou `RN-XXX.feature`) e `qa/cenarios/_indice.md` |
@@ -52,7 +53,7 @@ Ao criar um projeto novo, o `/agentes-qa:novo-projeto` mostra, depois do resumo:
 1. Abra (ou crie) a pasta do projeto no Claude Code. **Não** abra a pasta do plugin.
 2. Digite `/agentes-qa:novo-projeto` (ou "prepare este projeto para QA").
 3. Responda no modal (nome, domínio, atores, glossário, histórias e protótipos). Cada pergunta explica o que é e dá um exemplo; use "Outro" para digitar. "Ainda não sei" vira `[a preencher]`, e o modal volta ao chamar o comando de novo.
-4. Confira a prévia e confirme no modal. A skill cria `CLAUDE.md` (ou acrescenta uma seção, se já existir) e a pasta `qa/` (molde v10: histórias, cenários, glossário e o painel), gera o `guia-qa.html` na raiz (como o agente funciona, tabela de sub-agentes e boas práticas) e mostra as boas-vindas.
+4. Confira a prévia e confirme no modal. A skill cria `CLAUDE.md` (ou acrescenta uma seção, se já existir) e a pasta `qa/` (molde v11: histórias, cenários, glossário e o painel), gera o `guia-qa.html` na raiz (como o agente funciona, tabela de sub-agentes e boas práticas) e mostra as boas-vindas.
 
 ## Atualizar projeto existente
 Quando o molde mudar (a versão fica em `skills/novo-projeto/molde/VERSAO.md`), o agente avisa que o projeto está desatualizado.
@@ -131,7 +132,7 @@ Toda lição ou melhoria que o agente sugerir vem classificada:
 - "O PO respondeu, importe o arquivo respostas-duvidas-em-aberto-loja-exemplo-2026-12-09.json."
 
 ## Painel do projeto (`painel-qa.html`)
-Fica na raiz do projeto e abre com dois cliques, sem internet. Tem 5 abas: **Refinamentos**, **Regras de negócio**, **Bugs** (Em aberto e Concluídos), **Dúvidas em aberto** e **Sobre o projeto** (os dados informados no início e o glossário). Clicar em um número de regra abre o texto dela.
+Fica na raiz do projeto e abre com dois cliques, sem internet. Tem 6 abas: **Refinamentos**, **Regras de negócio**, **Bugs** (Em aberto e Concluídos), **Dúvidas em aberto**, **Atualizações de regras** e **Sobre o projeto** (os dados informados no início e o glossário). Clicar em um número de regra abre o texto dela.
 - **Filtro por funcionalidade** nas abas Regras e Dúvidas e no arquivo do PO: marque uma ou mais (ex.: Busca + Favoritos) para ver só o que tem todas. O agente classifica cada regra com sua confirmação; as dúvidas herdam das regras.
 - Todo comando do agentes-qa cria o painel se ele não existir. Nenhuma tarefa gera mais `.md`, `.html` ou `.pdf`.
 - O conteúdo fica em `qa/dados.js`; o HTML só mostra. Se mover o painel, leve a pasta `qa/` junto.
@@ -142,6 +143,13 @@ Fica na raiz do projeto e abre com dois cliques, sem internet. Tem 5 abas: **Ref
 1. Na aba "Dúvidas em aberto", clique em **Baixar HTML para o PO**. O arquivo leva todas as dúvidas em aberto, as propostas de alteração pendentes e o texto das regras citadas (sem notas internas).
 2. O PO responde, clica em "Exportar respostas" e te envia o `.json`. Se quiser PDF, o arquivo tem o botão "Imprimir / Salvar PDF".
 3. Você entrega o `.json` (ou as respostas em texto) à analise-regras. Depois da sua confirmação, as respondidas saem da aba. Elas continuam guardadas nos dados, como fonte da mudança da regra.
+
+### Atualizações de regras (o documento do PO)
+Garante que a resposta do PO chegue ao documento oficial (Confluence, Jira, PDF).
+1. Ao importar as respostas, a regra muda no painel com a sua confirmação, e o que falta no documento entra na aba **Atualizações de regras**.
+2. Clique em **Baixar HTML para o PO** nessa aba. O PO altera o documento, marca o que fez, anexa o PDF atualizado e exporta um `.json`, com o PDF dentro.
+3. Entregue o `.json` à analise-regras. Ela confere se cada alteração está no PDF, se algo mudou sem ter sido pedido e se há conflito com outras regras.
+4. Tudo certo: com a sua confirmação, o PDF novo substitui o antigo, que vai para `qa/historico/documentos/`. Faltou algo: a alteração continua na aba, com "o que faltou".
 
 ## Checkpoints
 1. Teste: cadastre 2 regras que conflitam e peça "analise as regras". Ele deve apontar o conflito citando as fontes.

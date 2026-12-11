@@ -87,12 +87,14 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
     <section role="tabpanel" id="p-regras" aria-labelledby="t-regras"></section>
     <section role="tabpanel" id="p-bugs" aria-labelledby="t-bugs"></section>
     <section role="tabpanel" id="p-duvidas" aria-labelledby="t-duvidas"></section>
+    <section role="tabpanel" id="p-atualizacoes" aria-labelledby="t-atualizacoes"></section>
     <section role="tabpanel" id="p-sobre" aria-labelledby="t-sobre"></section>
   </main>
 </div>
 <dialog id="dlg" aria-labelledby="dlgTit"><div class="dlg"><button type="button" class="fechar" id="dlgX" aria-label="Fechar">✕</button><h2 id="dlgTit"></h2><div id="dlgCorpo"></div></div></dialog>
 
 <script type="text/plain" id="modelo-po">%%MODELO_PO%%</script>
+<script type="text/plain" id="modelo-at">%%MODELO_AT%%</script>
 <script src="qa/dados.js"></script>
 <script>
 (function(){
@@ -211,6 +213,11 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
     return blocoTabela("Propostas de alteração de regra", arr(D.propostas).filter(f), [["id","#"],["regra","Regra"],["de","De"],["para","Para"],["fonte","Fonte"],["status","Situação"]]);
   }
 
+  // Atualizações de regras: o que o PO ainda precisa mudar no documento dele.
+  var emAberto = arr(D.atualizacoes).filter(function(a){ return a.status === "Pendente" || a.status === "Atendida"; });
+  var aPedir = emAberto.filter(function(a){ return a.status === "Pendente"; });
+  function daRegra(lista, id){ return arr(lista).filter(function(a){ return a.regra.split(/[^\p{L}\p{N}-]+/u).indexOf(id) >= 0; }); }
+
   // ---- Refinamentos ----
   var pRef = $("p-refinamentos");
   arr(D.refinamentos).slice().sort(function(a, b){ return b.data.localeCompare(a.data) || porId(a, b); }).forEach(function(r){
@@ -236,6 +243,7 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
     var corpo = junta([metaRegra(r)], textoRegra(r),
       arr(r.relacionadas).length ? bloco("Relacionadas", r.relacionadas.join(", ")) : [],
       duvidasDe(function(d){ return cita(d, r.id); }),
+      blocoTabela("Atualizações pedidas no documento", daRegra(D.atualizacoes, r.id), [["id","#"],["alterar","O que alterar"],["documento","Documento"],["status","Situação"]]),
       propostasDe(function(p){ return p.regra.indexOf(r.id) >= 0; }),
       blocoLista("Condições de teste", r.condicoesTeste),
       blocoTabela("Achados da análise", r.achados, [["data","Data"],["tipo","Tipo"],["severidade","Severidade"],["texto","Achado"]]));
@@ -249,7 +257,7 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
       var linha = (h.versao ? "v" + h.versao + " " : "") + (h.data ? "(" + h.data + "): " : "") + (h.mudanca || "") + (h.fonte ? " — fonte: " + h.fonte : "");
       return el("div", {}, [rico(linha), h.textoAnterior ? el("details", {}, [el("summary", {text:"Ver texto anterior"}), txt(h.textoAnterior, "q")]) : null]);
     }));
-    var no = item(r.id, r.titulo, tagsFunc(r.funcionalidades).concat([tag("v" + r.versao), tag(r.status, "tipo")]), corpo);
+    var no = item(r.id, r.titulo, tagsFunc(r.funcionalidades).concat([daRegra(emAberto, r.id).length ? tag("Aguardando PDF", "Média") : null, tag("v" + r.versao), tag(r.status, "tipo")]), corpo);
     no.func = arr(r.funcionalidades);
     pReg.appendChild(no);
   });
@@ -277,7 +285,7 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
   // ---- Dúvidas ----
   var pDuv = $("p-duvidas"), baixar = el("button", {type:"button", cls:"primary", id:"baixar", text:"Baixar HTML para o PO"});
   if (!abertas.length && !pendentes.length) baixar.disabled = true;
-  baixar.addEventListener("click", exportar);
+  baixar.addEventListener("click", function(){ exportar("modelo-po", dadosPO(), "duvidas-po-"); });
   pDuv.appendChild(el("div", {cls:"bar"}, [baixar, el("span", {cls:"meta", text: abertas.length + " dúvida(s)" + (pendentes.length ? " e " + pendentes.length + " proposta(s) de alteração" : "") + " no arquivo"})]));
   abertas.forEach(function(d){
     var no = el("article", {cls:"card item " + d.prioridade, id:"i-#" + d.id}, [el("div", {cls:"body"}, junta(
@@ -288,6 +296,24 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
     pDuv.appendChild(no);
   });
   if (!abertas.length) pDuv.appendChild(vazio("Nenhuma dúvida em aberto."));
+
+  // ---- Atualizações de regras ----
+  var pAt = $("p-atualizacoes"), baixarAt = el("button", {type:"button", cls:"primary", id:"baixarAt", text:"Baixar HTML para o PO"});
+  baixarAt.disabled = !aPedir.length;
+  baixarAt.addEventListener("click", function(){ exportar("modelo-at", dadosAT(), "atualizacoes-po-"); });
+  pAt.appendChild(el("div", {cls:"bar"}, [baixarAt, el("span", {cls:"meta", text:aPedir.length + " alteração(ões) no arquivo"})]));
+  emAberto.slice().sort(function(a, b){ return a.documento.localeCompare(b.documento, "pt-BR") || porId(a, b); }).forEach(function(a){
+    var func = funcDe([a.regra]), feita = a.status === "Atendida";
+    var no = el("article", {cls:"card item " + (feita ? "Baixa" : "Média"), id:"i-" + a.id}, [el("div", {cls:"body"}, junta(
+      [el("div", {cls:"bar", style:"margin:0 0 8px;gap:8px"}, [el("span", {cls:"cid", text:a.id}), feita ? tag("Já está no PDF novo", "Baixa") : a.faltou ? tag("PDF incompleto", "Alta") : tag("Aguardando o PO", "Média"), tag(a.data)].concat(tagsFunc(func)))],
+      [el("div", {cls:"meta"}, [el("strong", {text:"Regra: "}), rico(a.regra), rico(" · Documento: " + a.documento + " · Onde: " + a.onde)])],
+      feita ? [el("div", {cls:"aviso", text:"Conferida. O PDF antigo será trocado quando as outras alterações deste documento também estiverem prontas."})] : [],
+      a.faltou && !feita ? [el("div", {cls:"aviso"}, [el("strong", {text:"O que faltou: "}), rico(a.faltou)])] : [],
+      bloco("Como está hoje no documento", a.atual), bloco("O que alterar", a.alterar, "q"), bloco("Está pronto quando", a.pronto), bloco("De onde veio", a.fonte), bloco("Notas", a.notas)))]);
+    no.func = func;
+    pAt.appendChild(no);
+  });
+  if (!emAberto.length) pAt.appendChild(vazio("Nenhuma regra para atualizar no documento."));
 
   // ---- Sobre o projeto (dados da configuração inicial) ----
   var pSob = $("p-sobre"), sobre = D.sobre || {dados:[{campo:"Nome", valor:D.projeto}]};
@@ -332,15 +358,26 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
       fontes:Object.keys(regras).sort().map(function(id){ return id + " v" + regras[id].versao; }), resumo:resumo, achados:achados,
       perguntasPrioritarias:abertas.slice(0, 8).map(function(d){ return d.id; }), condicoesTeste:[], regras:regras};
   }
-  function exportar(){
-    var bin = atob($("modelo-po").textContent.trim()), bytes = Uint8Array.from(bin, function(c){ return c.charCodeAt(0); });
+  function dadosAT(){
+    var itens = aPedir.map(function(a){
+      var origem = [a.fonte];
+      (a.fonte.match(/#\d+[a-z]?/g) || []).forEach(function(x){
+        var d = arr(D.duvidas).filter(function(y){ return "#" + y.id === x; })[0];
+        if (d) origem.push("Pergunta " + x + ": " + d.pergunta + (d.resposta ? "\nResposta: " + d.resposta : ""));
+      });
+      return {id:a.id, regra:a.regra, documento:a.documento, onde:a.onde, atual:a.atual, alterar:a.alterar, pronto:a.pronto, faltou:a.faltou || "", origem:origem.join("\n"), funcionalidades:funcDe([a.regra])};
+    });
+    return {assunto:"Atualizações de regras — " + (D.projeto || ""), data:hoje(), itens:itens, regras:regrasCitadas(itens.reduce(function(l, x){ return l.concat(x.regra, x.onde, x.atual, x.alterar, x.pronto, x.faltou, x.origem); }, []))};
+  }
+  function exportar(idModelo, dados, prefixo){
+    var bin = atob($(idModelo).textContent.trim()), bytes = Uint8Array.from(bin, function(c){ return c.charCodeAt(0); });
     var modelo = new TextDecoder("utf-8").decode(bytes), abre = '<script type="application/json" id="dados">';
     var i = modelo.indexOf(abre), f = modelo.indexOf("<\/script>", i);
-    if (i < 0 || f < 0){ alert("O modelo do relatório do PO está com problema. Avise o agente."); return; }
-    var json = JSON.stringify(dadosPO(), null, 1).replace(/</g, "\\u003c");
+    if (i < 0 || f < 0){ alert("O modelo do arquivo do PO está com problema. Avise o agente."); return; }
+    var json = JSON.stringify(dados, null, 1).replace(/</g, "\\u003c");
     var html = modelo.slice(0, i + abre.length) + "\n" + json + "\n" + modelo.slice(f);
     var slug = String(D.projeto || "projeto").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "projeto";
-    var a = el("a", {href:URL.createObjectURL(new Blob([html], {type:"text/html"})), download:"duvidas-po-" + slug + "-" + hoje() + ".html"});
+    var a = el("a", {href:URL.createObjectURL(new Blob([html], {type:"text/html"})), download:prefixo + slug + "-" + hoje() + ".html"});
     document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
@@ -353,6 +390,7 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
     c.textContent = "";
     c.appendChild(metaRegra(r));
     if (versao && Number(versao) !== r.versao) c.appendChild(el("div", {cls:"aviso", text:"A citação é da versão " + versao + ". O texto abaixo é o atual, versão " + r.versao + "."}));
+    if (daRegra(emAberto, id).length) c.appendChild(el("div", {cls:"aviso", text:"Este é o texto atual. O documento do cliente ainda não foi atualizado (" + daRegra(emAberto, id).map(function(a){ return a.id; }).join(", ") + ")."}));
     textoRegra(r).forEach(function(x){ c.appendChild(x); });
     var ver = el("button", {type:"button", text:"Ver na aba Regras de negócio", style:"margin-top:16px"});
     ver.addEventListener("click", function(){ dlg.close(); irPara(id); });
@@ -365,10 +403,11 @@ dialog::backdrop{background:rgba(20,25,35,.5)}
 
   // ---- Abas e filtro ----
   var ABAS = [["refinamentos", "Refinamentos", arr(D.refinamentos).length], ["regras", "Regras de negócio", arr(D.regras).length],
-    ["bugs", "Bugs", arr(D.bugs).filter(function(b){ return !concluido(b); }).length], ["duvidas", "Dúvidas em aberto", abertas.length], ["sobre", "Sobre o projeto"]];
+    ["bugs", "Bugs", arr(D.bugs).filter(function(b){ return !concluido(b); }).length], ["duvidas", "Dúvidas em aberto", abertas.length], ["atualizacoes", "Atualizações de regras", emAberto.length], ["sobre", "Sobre o projeto"]];
   var atual, filtros = {};
   criarFiltro("regras");
   criarFiltro("duvidas");
+  criarFiltro("atualizacoes");
   ABAS.forEach(function(a, i){
     var b = el("button", {type:"button", role:"tab", id:"t-" + a[0], "aria-controls":"p-" + a[0]}, [a[1], a.length > 2 ? el("span", {cls:"n", text:String(a[2])}) : null]);
     b.addEventListener("click", function(){ abrir(a[0]); });

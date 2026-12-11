@@ -1,12 +1,13 @@
 # Versão do molde de projeto QA
 
-Versão atual: 10
+Versão atual: 11
 
 Regra de manutenção: sempre que mudar `estrutura.md`, `CLAUDE.md` desta pasta ou as tabelas em
 `analise-regras/modelos/` (`changelog.md`, `historias-indice.md`, `cenarios-indice.md`, `glossario.md`), incremente a versão
 acima e descreva a mudança no histórico. É assim que a skill novo-projeto sabe que um projeto está desatualizado.
 
 ## Histórico
+- v11 (2026-12-11): aba "Atualizações de regras" no painel (entra sozinha no próximo comando) e pasta `qa/documentos/`, criada pelo script quando o PO envia o PDF atualizado. O `guia-qa.html` ganha uma dica sobre isso.
 - v10 (2026-12-09): os `.feature` ficam em uma pasta por épico (`qa/cenarios/<épico>/`). O `qa/cenarios/_indice.md` continua único, com as mesmas colunas, e a coluna "Arquivo" passa a ter o caminho com a pasta. O modo ATUALIZAR lista os `.feature` soltos e, com confirmação, os move e atualiza o índice, sem alterar o conteúdo.
 - v9 (2026-12-09): novo `guia-qa.html` na raiz (como o agente funciona, sub-agentes e boas práticas), gerado pelo script. O painel ganha a aba "Sobre o projeto" e o logo (`qa/logo.svg`), que entram sozinhos no próximo comando.
 - v8 (2026-12-09): painel único. Regras, refinamentos, bugs, dúvidas e propostas saem dos `.md` e vão para `qa/dados.js`, mostrados em `painel-qa.html` (raiz). Saem da estrutura `qa/regras/`, `qa/refinamentos/`, `qa/bugs/`, `qa/analises/` e `qa/duvidas-abertas.md`. O modo ATUALIZAR importa os `.md` antigos e, com confirmação, os move para `qa/historico/antes-do-painel/`. Relatórios antigos em `qa/analises/` ficam onde estão.

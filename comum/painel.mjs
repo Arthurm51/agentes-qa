@@ -77,6 +77,15 @@ const COLECOES = {
     },
     padrao: { status: 'Aberta' },
   },
+  atualizacoes: {
+    id: /^AT-\d+$/, prefixo: 'AT-',
+    obrig: ['data', 'regra', 'documento', 'onde', 'atual', 'alterar', 'pronto', 'fonte', 'status'],
+    campos: {
+      data: 's', regra: 's', documento: 's', onde: 's', atual: 's', alterar: 's', pronto: 's', fonte: 's', status: 's', faltou: 's',
+      conferencias: { data: 's', arquivo: 's', resultado: 's', pagina: 's', texto: 's' }, notas: 's',
+    },
+    enums: { status: ['Pendente', 'Atendida', 'Concluída', 'Cancelada'] }, padrao: { status: 'Pendente' }, soAcrescenta: ['conferencias'],
+  },
   propostas: {
     id: /^ALT-\d+$/, prefixo: 'ALT-',
     obrig: ['data', 'regra', 'origem', 'de', 'para', 'fonte', 'status'],
@@ -127,6 +136,12 @@ function validar(D) {
       if (!existe.has(ref)) erros.push(`${nome} ${d.id}: a origem cita ${ref}, que não existe no painel`);
     }
   }
+  for (const a of D.atualizacoes) {
+    const refs = a.regra.match(/\bRN-\d{3,}\b/g) || [];
+    if (!refs.length) erros.push(`atualizacoes ${a.id}: "regra" deve citar ao menos uma RN`);
+    for (const ref of refs) if (!existe.has(ref)) erros.push(`atualizacoes ${a.id}: ${ref} não existe no painel`);
+    if (['Atendida', 'Concluída'].includes(a.status) && !lista(a.conferencias).length) erros.push(`atualizacoes ${a.id}: ${a.status} exige uma conferência do PDF em "conferencias"`);
+  }
   for (const d of D.duvidas) {
     if (d.tipo === 'Conflito' && d.prioridade !== 'Alta') erros.push(`duvidas ${d.id}: conflito é sempre prioridade Alta`);
     if (d.status !== 'Aberta' && !d.resposta) erros.push(`duvidas ${d.id}: ${d.status} exige "resposta" com a fonte`);
@@ -175,7 +190,7 @@ function sincronizar(D) {
   D.sobre = lerSobre();
   return antes !== JSON.stringify([D.projeto, D.sobre]);
 }
-function vazio() { return { formato: 1, projeto: nomeProjeto(), atualizadoEm: hoje(), refinamentos: [], regras: [], bugs: [], duvidas: [], propostas: [] }; }
+function vazio() { return { formato: 1, projeto: nomeProjeto(), atualizadoEm: hoje(), refinamentos: [], regras: [], bugs: [], duvidas: [], propostas: [], atualizacoes: [] }; }
 function carregar() {
   if (!fs.existsSync(DADOS)) falhar('qa/dados.js não existe. Rode "iniciar" primeiro.');
   const t = fs.readFileSync(DADOS, 'utf8');
@@ -183,6 +198,7 @@ function carregar() {
   try { D = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } catch (e) {
     falhar(`qa/dados.js está corrompido (${e.message}). NADA foi gravado. Há cópias em qa/historico/painel-backup/.`);
   }
+  D.atualizacoes ??= []; // projetos anteriores à 2.6.0
   const er = validar(D);
   if (er.length) falhar('qa/dados.js tem problemas. NADA foi gravado:\n- ' + er.join('\n- '));
   return D;
@@ -215,8 +231,10 @@ function comTrava(fn) {
 }
 function montarPainel(D) {
   montarLogo(D);
-  const po = fs.readFileSync(path.join(MODELOS, 'relatorio-po.html')).toString('base64');
-  const html = fs.readFileSync(path.join(MODELOS, 'painel.html'), 'utf8').split('%%MODELO_PO%%').join(po);
+  const relatorio = fs.readFileSync(path.join(MODELOS, 'relatorio-po.html'), 'utf8'), po = Buffer.from(relatorio).toString('base64');
+  const css = relatorio.slice(relatorio.indexOf('<style>') + 7, relatorio.indexOf('</style>'));
+  const at = Buffer.from(fs.readFileSync(path.join(MODELOS, 'atualizacoes-po.html'), 'utf8').split('%%CSS_PO%%').join(css)).toString('base64');
+  const html = fs.readFileSync(path.join(MODELOS, 'painel.html'), 'utf8').split('%%MODELO_PO%%').join(po).split('%%MODELO_AT%%').join(at);
   const antes = fs.existsSync(PAINEL) ? fs.readFileSync(PAINEL, 'utf8') : null;
   if (antes === html) return 'em dia';
   if (antes !== null && !antes.includes('name="agentes-qa-painel"')) falhar('Já existe um painel-qa.html na raiz que não foi criado por este plugin. Ele não foi alterado.');
@@ -257,7 +275,7 @@ function iniciar() {
 function contagem(D) {
   const ab = D.duvidas.filter((d) => d.status === 'Aberta');
   const bugs = D.bugs.filter((b) => !['Fechado', 'Descartado'].includes(b.status)).length;
-  return `Refinamentos: ${D.refinamentos.length} | Regras: ${D.regras.length} | Bugs em aberto: ${bugs} | Dúvidas em aberto: ${ab.length} (${['Alta', 'Média', 'Baixa'].map((p) => `${ab.filter((d) => d.prioridade === p).length} ${p}`).join(', ')})`;
+  return `Refinamentos: ${D.refinamentos.length} | Regras: ${D.regras.length} | Bugs em aberto: ${bugs} | Dúvidas em aberto: ${ab.length} (${['Alta', 'Média', 'Baixa'].map((p) => `${ab.filter((d) => d.prioridade === p).length} ${p}`).join(', ')}) | Atualizações de regras: ${D.atualizacoes.filter((a) => ['Pendente', 'Atendida'].includes(a.status)).length}`;
 }
 function proximo(D, nome) {
   const n = Math.max(0, ...D[nome].map((x) => parseInt(x.id.replace(/^\D+/, ''), 10) || 0)) + 1;
@@ -267,7 +285,7 @@ function ler([o, ...ids]) {
   const D = carregar();
   if (!o || o === 'indice') {
     console.log(contagem(D));
-    console.log(`Próximos IDs: ${['regras', 'bugs', 'duvidas', 'propostas'].map((n) => proximo(D, n)).join(' | ')} (regra | bug | dúvida | proposta)`);
+    console.log(`Próximos IDs: ${['regras', 'bugs', 'duvidas', 'propostas', 'atualizacoes'].map((n) => proximo(D, n)).join(' | ')} (regra | bug | dúvida | proposta | atualização)`);
     console.log(`Funcionalidades (nº de regras): ${funcionalidades(D).nomes.join(', ') || 'nenhuma'}`);
     avisarSemFuncionalidade(D);
     for (const x of D.regras) console.log(`${x.id} v${x.versao} [${x.status}] ${x.titulo} — cliente: ${x.refCliente}${lista(x.funcionalidades).length ? ` — ${x.funcionalidades.join(', ')}` : ''}`);
@@ -275,6 +293,7 @@ function ler([o, ...ids]) {
     for (const x of D.bugs) console.log(`${x.id} [${x.status}] ${x.titulo} — ${x.regra || '—'} ${x.historia || ''}`);
     for (const x of D.duvidas) console.log(`#${x.id} [${x.status}/${x.prioridade}] (${x.origem}) ${x.pergunta}`);
     for (const x of D.propostas) console.log(`${x.id} [${x.status}] ${x.regra} — ${x.fonte}`);
+    for (const x of D.atualizacoes) console.log(`${x.id} [${x.status}] ${x.regra} — ${x.documento}: ${resumo(x.alterar)}`);
     return;
   }
   const achados = COLECOES[o] ? D[o].filter((x) => !ids.length || ids.includes(x.id))
@@ -392,6 +411,74 @@ function gravar([arq]) {
     console.log(contagem(D));
   });
   if (!SIMULAR && /^\.painel-.*\.json$/.test(path.basename(cam)) && path.dirname(cam) === QA) fs.unlinkSync(cam);
+}
+
+// ---------- PDF atualizado pelo PO ----------
+const DOCS = path.join(QA, 'documentos');
+const ehPdf = (b) => b.subarray(0, 5).toString('latin1') === '%PDF-';
+const agora = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+const nomePdf = (t) => (semAcento(path.basename(t.replace(/\\/g, '/'))).replace(/\.[a-z0-9]{2,5}$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'documento') + '.pdf';
+// Lê o arquivo exportado pelo PO, salva os PDFs e mostra só as respostas (o arquivo é grande demais para o agente ler).
+function receber([arq]) {
+  exigirProjeto();
+  if (!arq) falhar('Informe o arquivo .json exportado pelo PO.');
+  let j;
+  try { j = JSON.parse(fs.readFileSync(path.resolve(RAIZ, arq), 'utf8').replace(/^﻿/, '')); } catch (e) { falhar(`Arquivo inválido (${e.message}). Nada foi gravado.`); }
+  if (j?.tipo !== 'atualizacoes-regras') falhar('Este arquivo não é de atualizações de regras. Se for de respostas das dúvidas, use o modo 6.');
+  const D = carregar();
+  console.log(`Respondido por: ${j.respondidoPor || '—'} em ${j.data || '—'}`);
+  for (const r of lista(j.respostas)) {
+    const a = D.atualizacoes.find((x) => x.id === r.id);
+    console.log(a ? `${a.id} [${a.status}] ${a.regra} (${a.documento}): ${r.decisao || 'sem resposta'}${r.texto ? ' — ' + r.texto : ''}` : `DESCONHECIDO ${r.id}: não existe no painel`);
+  }
+  for (const d of lista(j.documentos)) {
+    if (!D.atualizacoes.some((a) => a.documento === d.documento)) { console.log(`IGNORADO: o documento "${d.documento}" não está em nenhuma atualização.`); continue; }
+    const pdf = Buffer.from(String(d.pdf || ''), 'base64');
+    if (!ehPdf(pdf)) { console.log(`IGNORADO: o anexo "${d.arquivo}" não é um PDF.`); continue; }
+    const dest = path.join(DOCS, 'recebidos', `${agora()}-${nomePdf(d.documento)}`);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, pdf);
+    console.log(`PDF de "${d.documento}" salvo em: ${path.relative(RAIZ, dest).replace(/\\/g, '/')}`);
+  }
+  if (!lista(j.documentos).length) console.log('Nenhum PDF anexado.');
+}
+// Troca o PDF antigo pelo novo e conclui as atualizações. Só aceita quando todas as do documento foram atendidas.
+function trocarPdf([documento, novo]) {
+  exigirProjeto();
+  if (!documento || !novo) falhar('Use: trocar-pdf "<documento, igual ao do painel>" "<pdf novo>"');
+  const cam = path.resolve(RAIZ, novo);
+  if (!fs.existsSync(cam)) falhar(`PDF novo não encontrado: ${cam}`);
+  const bytes = fs.readFileSync(cam);
+  if (!ehPdf(bytes)) falhar('O arquivo novo não é um PDF. Nada foi trocado.');
+  comTrava(() => {
+    const D = carregar(), do_ = D.atualizacoes.filter((a) => a.documento === documento), pend = do_.filter((a) => a.status === 'Pendente'), ok = do_.filter((a) => a.status === 'Atendida');
+    if (pend.length) falhar(`Ainda há atualização pendente neste documento: ${pend.map((a) => a.id).join(', ')}. Nada foi trocado.`);
+    if (!ok.length) falhar(`Nenhuma atualização atendida para "${documento}". Nada foi trocado.`);
+    const antigo = path.resolve(RAIZ, documento), rel = path.relative(RAIZ, antigo), dentro = rel && !rel.startsWith('..') && !path.isAbsolute(rel);
+    const tem = dentro && fs.existsSync(antigo) && fs.statSync(antigo).isFile();
+    if (tem && antigo === cam) falhar('O PDF novo e o antigo são o mesmo arquivo. Nada foi trocado.');
+    const alvo = tem ? antigo.replace(/\.[^.\\/]+$/, '') + '.pdf' : path.join(DOCS, nomePdf(documento));
+    const sai = [...new Set([tem ? antigo : null, fs.existsSync(alvo) ? alvo : null].filter(Boolean))], hist = path.join(QA, 'historico', 'documentos');
+    const relp = (p) => path.relative(RAIZ, p).replace(/\\/g, '/');
+    console.log(SIMULAR ? 'SIMULAÇÃO (nada gravado):' : 'PDF trocado:');
+    for (const s of sai) console.log(`Antigo: ${relp(s)} → qa/historico/documentos/`);
+    if (!sai.length) console.log(`Antigo: não encontrado no projeto ("${documento}")`);
+    console.log(`Novo: ${relp(cam)} → ${relp(alvo)}`);
+    console.log(`Concluídas: ${ok.map((a) => a.id).join(', ')}`);
+    if (SIMULAR) return;
+    const tmp = `${alvo}.${process.pid}.tmp`;
+    fs.mkdirSync(path.dirname(alvo), { recursive: true });
+    fs.writeFileSync(tmp, bytes);
+    for (const a of ok) { a.status = 'Concluída'; delete a.faltou; }
+    for (const a of D.atualizacoes) if (a.documento === documento) a.documento = relp(alvo);
+    const er = validar(D);
+    if (er.length) { fs.unlinkSync(tmp); falhar('Nada foi trocado:\n- ' + er.join('\n- ')); }
+    for (const s of sai) { fs.mkdirSync(hist, { recursive: true }); fs.renameSync(s, path.join(hist, `${agora()}-${path.basename(s)}`)); }
+    fs.renameSync(tmp, alvo);
+    salvar(D);
+    montarPainel(D);
+    if (path.dirname(cam) === path.join(DOCS, 'recebidos')) fs.unlinkSync(cam);
+  });
 }
 
 // ---------- personalização (cores e logo) ----------
@@ -650,7 +737,7 @@ function migrar() {
   });
 }
 
-const COMANDOS = { iniciar, ler: () => ler(RESTO), buscar: () => buscar(RESTO), gravar: () => gravar(RESTO), personalizar, guia, migrar, validar: () => { carregar(); console.log('qa/dados.js válido.'); } };
+const COMANDOS = { iniciar, ler: () => ler(RESTO), buscar: () => buscar(RESTO), gravar: () => gravar(RESTO), receber: () => receber(RESTO), 'trocar-pdf': () => trocarPdf(RESTO), personalizar, guia, migrar, validar: () => { carregar(); console.log('qa/dados.js válido.'); } };
 try {
   if (!COMANDOS[CMD]) falhar(`Comandos: ${Object.keys(COMANDOS).join(', ')}. Opções: --projeto <pasta>, --simular, --mover.`);
   COMANDOS[CMD]();
