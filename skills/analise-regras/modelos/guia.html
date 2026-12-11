@@ -5,47 +5,184 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="agentes-qa-guia" content="1">
 <title>Guia do agente de QA — %%PROJETO%%</title>
-<!-- Gerado pelo plugin agentes-qa (painel.mjs guia). Não edite: ele é refeito quando o agente muda. -->
+<!-- Gerado pelo plugin agentes-qa (painel.mjs guia, e atualizado pelo iniciar). Não edite: ele é refeito quando o agente muda. -->
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--tx2:#5b6474;--bd:#e3e6eb;--ac:#2f5fd0;--suave:#f7f8fb}
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--tx2:#5b6474;--bd:#e3e6eb;--ac:#2f5fd0;--ac-bg:#e8eefc;--suave:#f7f8fb;--ok:#1f6b37;--ok-bg:#e7f5ec;--al:#7a4f00;--al-bg:#fff4dc}
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
-main{max-width:820px;margin:0 auto;padding:32px 16px 60px}
-h1{font-size:26px;margin:0 0 4px;font-weight:600;line-height:1.3}
-h2{font-size:19px;margin:36px 0 10px;font-weight:600}
+main{max-width:880px;margin:0 auto;padding:32px 16px 60px}
+h1{font-size:28px;margin:0 0 4px;font-weight:600;line-height:1.3}
+h2{font-size:21px;margin:44px 0 12px;font-weight:600;scroll-margin-top:16px;padding-top:20px;border-top:1px solid var(--bd)}
+h3{font-size:17px;margin:0 0 6px;font-weight:600}
 p{margin:0 0 12px}
 .meta{color:var(--tx2)}
 a{color:var(--ac)}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 ol,ul{margin:0 0 12px;padding-left:24px}
-li{margin-bottom:8px}
-.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+li{margin-bottom:6px}
+code{font:14px/1.4 Consolas,ui-monospace,monospace;background:var(--suave);border:1px solid var(--bd);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.card>:last-child{margin-bottom:0}
+.indice{columns:2;column-gap:28px;margin:0;padding-left:20px}
+.indice li{break-inside:avoid}
+.fluxo{display:flex;flex-wrap:wrap;gap:6px 0;align-items:center;margin:8px 0 12px;padding:0;list-style:none}
+.fluxo li{margin:0;display:flex;align-items:center}
+.fluxo span{background:var(--ac-bg);color:#24438f;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.fluxo li+li::before{content:"→";color:var(--tx2);margin:0 8px}
+.passos{list-style:none;padding:0;margin:0}
+.passos>li{position:relative;padding:16px 18px 14px 66px;margin-bottom:12px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+.passos>li>.n{position:absolute;left:18px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--ac);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center}
+.passos p:last-child,.passos ul:last-child{margin-bottom:0}
+.fase{font-size:13px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em;margin:24px 0 8px}
+.cmd{display:inline-block;font:13px/1.4 Consolas,ui-monospace,monospace;background:#1d2330;color:#fff;border-radius:5px;padding:2px 8px;margin:0 0 8px}
+.peca{border-left:3px solid var(--ac);background:var(--suave);border-radius:0 6px 6px 0;padding:8px 12px;margin:8px 0}
+.peca b{display:block;font-size:12px;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.peca q{display:block}
+.resultado,.atencao{border-radius:6px;padding:6px 10px;margin-top:8px;font-size:15px}
+.resultado{color:var(--ok);background:var(--ok-bg)}
+.atencao{color:var(--al);background:var(--al-bg)}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card);margin-bottom:12px}
 table{border-collapse:collapse;width:100%}
-th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--bd)}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--bd)}
 tr:last-child>*{border-bottom:0}
 thead th{background:var(--suave);color:var(--tx2);font-size:14px}
-tbody th{font-weight:600;width:36%}
-code{font:14px/1.4 Consolas,ui-monospace,monospace;background:var(--suave);border:1px solid var(--bd);border-radius:5px;padding:1px 5px;font-weight:400;overflow-wrap:anywhere}
-@media print{body{background:#fff}}
+tbody th{font-weight:600;width:34%}
+details.card{padding:0}
+details.card>summary{cursor:pointer;padding:12px 18px;font-weight:600}
+details.card>summary .meta{font-weight:400}
+details.card[open]>summary{border-bottom:1px solid var(--bd)}
+details.card>div{padding:12px 18px 4px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:12px}
+.grade .card{margin:0}
+.grade ul{margin:0;padding-left:20px}
+.abrir{font:inherit;font-size:14px;padding:4px 12px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx);cursor:pointer;margin-bottom:12px}
+@media (max-width:600px){.indice{columns:1}.passos>li{padding:58px 16px 14px}}
+@media print{body{background:#fff}main{padding:0}h2{break-after:avoid}.passos>li,.card{break-inside:avoid}.abrir{display:none}a{color:inherit;text-decoration:none}}
 </style>
 </head>
 <body>
 <main>
   <h1>Guia do agente de QA</h1>
-  <p class="meta">Projeto: %%PROJETO%%</p>
+  <p class="meta">Projeto: %%PROJETO%% · Tudo o que o agente faz e como tirar o melhor proveito dele</p>
 
-  <h2>Como o agente funciona</h2>
-  <p>O agente guarda e analisa as regras de negócio deste projeto e ajuda você em cada etapa do QA. Você conversa com ele no Claude Code, e o resultado aparece no <a href="painel-qa.html">painel do QA</a>.</p>
-  <ol>
-    <li><strong>Regras:</strong> você envia os documentos, e ele cadastra as regras e aponta lacunas, ambiguidades e conflitos.</li>
-    <li><strong>Refinamentos e histórias:</strong> ele registra as decisões e confere cada critério de aceite contra as regras.</li>
-    <li><strong>Dúvidas:</strong> o que ninguém definiu vira pergunta para o PO. O agente não inventa a resposta.</li>
-    <li><strong>Testes e bugs:</strong> os cenários e os bugs ficam ligados às regras de onde vieram.</li>
+  <nav class="card" aria-label="Índice">
+    <ol class="indice">
+      <li><a href="#resumo">Em um minuto</a></li>
+      <li><a href="#passo">Passo a passo</a></li>
+      <li><a href="#subagentes">Sub-agentes e comandos</a></li>
+      <li><a href="#tudo">Tudo o que o Analista de regras faz</a></li>
+      <li><a href="#outros">O que os outros sub-agentes fazem</a></li>
+      <li><a href="#painel">O painel do QA</a></li>
+      <li><a href="#po">Trabalhando com o PO</a></li>
+      <li><a href="#arquivos">Arquivos que vão e voltam</a></li>
+      <li><a href="#garantias">O que o agente garante</a></li>
+      <li><a href="#aprende">O agente aprende com você</a></li>
+      <li><a href="#dicas">Dicas e boas práticas</a></li>
+      <li><a href="#pedidos">Pedidos prontos</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="resumo">Em um minuto</h2>
+  <p>O agente guarda e analisa as regras de negócio deste projeto e acompanha cada etapa do QA: das regras ao refinamento, das histórias aos testes e bugs. Você conversa com ele no Claude Code, e tudo aparece no <a href="painel-qa.html">painel do QA</a>.</p>
+  <ul class="fluxo" aria-label="Ciclo de trabalho">
+    <li><span>Regras</span></li><li><span>Dúvidas</span></li><li><span>Respostas do PO</span></li><li><span>Regra atualizada</span></li><li><span>Documento do PO atualizado</span></li><li><span>Refinamento e histórias</span></li><li><span>Cenários e bugs</span></li>
+  </ul>
+  <p class="meta">Nada é gravado sem a sua confirmação, e os dados deste projeto não se misturam com os de outros.</p>
+
+  <h2 id="passo">Passo a passo</h2>
+  <p>A ordem que dá o melhor resultado. Os passos 3 a 7 se repetem a cada rodada com o PO, e os passos 8 a 12, a cada refinamento.</p>
+
+  <div class="fase">Começo do projeto</div>
+  <ol class="passos">
+    <li><span class="n" aria-hidden="true">1</span>
+      <h3>Prepare o projeto</h3>
+      <span class="cmd">/agentes-qa:novo-projeto</span>
+      <p>Responda às perguntas: nome, domínio, atores e termos do negócio. O agente cria a pasta <code>qa/</code>, o painel e este guia. Se já fez, pule este passo.</p>
+      <div class="resultado">Resultado: a aba "Sobre o projeto" do painel, com os dados e o glossário.</div>
+    </li>
+    <li><span class="n" aria-hidden="true">2</span>
+      <h3>Cadastre todas as regras de negócio</h3>
+      <span class="cmd">/agentes-qa:analise-regras</span>
+      <p>Coloque os PDFs de regras na pasta do projeto e peça o cadastro. O agente divide o documento em regras (RN-001, RN-002...), guarda a numeração original de cada uma (ex.: 4.2.1, página 12), classifica por funcionalidade e analisa cada regra contra as outras.</p>
+      <div class="peca"><b>Peça assim</b><q>Cadastre as regras do arquivo docs/regras.pdf e analise a base completa.</q></div>
+      <div class="resultado">Resultado: a aba "Regras de negócio" preenchida e as primeiras dúvidas para o PO.</div>
+    </li>
   </ol>
-  <p>Nada é gravado sem a sua confirmação, e os dados deste projeto não se misturam com os de outros.</p>
 
-  <h2>Sub-agentes</h2>
-  <p>Cada sub-agente faz um tipo de trabalho. Para chamar um, digite o comando dele no chat.</p>
+  <div class="fase">Rodada com o PO</div>
+  <ol class="passos" start="3">
+    <li><span class="n" aria-hidden="true">3</span>
+      <h3>Revise as dúvidas encontradas</h3>
+      <p>O agente aponta ambiguidades, lacunas, conflitos e possíveis mal-entendidos. O que ninguém definiu vira pergunta para o PO, com prioridade Alta, Média ou Baixa. Ele nunca inventa a resposta.</p>
+      <div class="resultado">Resultado: a aba "Dúvidas em aberto" do painel.</div>
+    </li>
+    <li><span class="n" aria-hidden="true">4</span>
+      <h3>Envie o relatório de dúvidas ao PO</h3>
+      <p>No painel, aba "Dúvidas em aberto", clique em <strong>Baixar HTML para o PO</strong> e envie o arquivo. O PO marca cada dúvida ("Respondido / Aceito", "Rejeitado" ou "Precisa discutir"), escreve a resposta, clica em "Exportar respostas" e devolve um arquivo <code>.json</code>.</p>
+      <div class="atencao">O PO não precisa instalar nada: o arquivo abre no navegador, sem internet.</div>
+    </li>
+    <li><span class="n" aria-hidden="true">5</span>
+      <h3>Importe as respostas do PO</h3>
+      <p>Coloque o <code>.json</code> na pasta do projeto e entregue ao agente. Ele confere cada resposta contra as regras e as outras respostas: contradição ou resposta vaga vira dúvida nova. Com a sua confirmação, as regras mudam e ganham versão nova, com a resposta como fonte.</p>
+      <div class="peca"><b>Peça assim</b><q>O PO respondeu. Importe o arquivo respostas-duvidas-em-aberto-2026-12-11.json.</q></div>
+      <div class="resultado">Resultado: as dúvidas respondidas saem da aba, e as regras alteradas ficam com o aviso "Aguardando PDF".</div>
+    </li>
+    <li><span class="n" aria-hidden="true">6</span>
+      <h3>Peça ao PO que atualize o documento oficial</h3>
+      <p>A regra mudou no painel, mas o Confluence, o Jira ou o PDF do cliente ainda não. Na aba "Atualizações de regras", clique em <strong>Baixar HTML para o PO</strong>. Para cada regra, o arquivo diz onde ela está, como está hoje, o que alterar e quando a alteração está pronta. O PO altera o documento, anexa o PDF atualizado no próprio HTML e exporta.</p>
+      <div class="atencao">O PDF vai dentro do <code>.json</code> exportado. O PO precisa anexar e exportar sem fechar a página.</div>
+    </li>
+    <li><span class="n" aria-hidden="true">7</span>
+      <h3>Entregue o PDF atualizado para conferência</h3>
+      <p>O agente confere, página a página, se cada alteração pedida está no PDF novo, se algo mudou sem ter sido pedido e se o texto novo conflita com outras regras.</p>
+      <div class="peca"><b>Peça assim</b><q>Confira o documento atualizado: atualizacoes-de-regras-2026-12-12.json.</q></div>
+      <ul>
+        <li><strong>Tudo certo:</strong> com a sua confirmação, o PDF novo substitui o antigo, que fica guardado no histórico.</li>
+        <li><strong>Faltou algo:</strong> a alteração continua na aba, com "o que faltou", para você enviar de novo ao PO.</li>
+        <li><strong>Conflito ou mudança não pedida:</strong> vira dúvida Alta para o PO.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <div class="fase">A cada refinamento</div>
+  <ol class="passos" start="8">
+    <li><span class="n" aria-hidden="true">8</span>
+      <h3>Mande o pacote do refinamento</h3>
+      <span class="cmd">/agentes-qa:analise-regras</span>
+      <p>Envie a ata (texto, transcrição ou PDF) e as histórias com os critérios de aceite. O agente registra as decisões (D-01, D-02...) e as pendências, guarda as histórias e confere cada critério de aceite contra as regras: coerente, divergente, sem regra ou não testável.</p>
+      <div class="peca"><b>Peça assim</b><q>Segue o pacote do refinamento de hoje: ata.pdf + histórias HU-12, HU-13 e HU-14.</q></div>
+      <div class="atencao">Opinião ou "ficou de avaliar" vira pendência, nunca decisão. E uma regra nunca muda só porque uma história diz outra coisa: a divergência vira dúvida para o PO.</div>
+    </li>
+    <li><span class="n" aria-hidden="true">9</span>
+      <h3>Confira o protótipo</h3>
+      <span class="cmd">/agentes-qa:prototipo</span>
+      <p>Envie os prints das telas (ou o link do Figma, se houver conector do Figma). O agente compara campos, mensagens, estados, perfis e valores com as regras e os critérios de aceite.</p>
+      <div class="peca"><b>Peça assim</b><q>Confira estes prints da tela de checkout contra a HU-12.</q></div>
+    </li>
+    <li><span class="n" aria-hidden="true">10</span>
+      <h3>Gere os cenários de teste</h3>
+      <span class="cmd">/agentes-qa:tester</span>
+      <p>Cenários em Gherkin a partir das regras e dos critérios de aceite, com valores-limite e combinações. Cada cenário fica ligado à regra e ao critério de onde veio.</p>
+      <div class="peca"><b>Peça assim</b><q>Gere os cenários da HU-12.</q></div>
+    </li>
+    <li><span class="n" aria-hidden="true">11</span>
+      <h3>Registre os bugs encontrados</h3>
+      <span class="cmd">/agentes-qa:bugs</span>
+      <p>Descreva o problema e mande prints ou logs. O agente liga o bug à regra e ao critério, diz se é bug mesmo ou problema na regra, define severidade e prioridade, procura duplicados e entrega o texto pronto para o board, com o cenário de regressão.</p>
+      <div class="peca"><b>Peça assim</b><q>Achei um bug: ao cancelar o pedido depois de enviado, o estorno não aparece. Segue o print.</q></div>
+    </li>
+    <li><span class="n" aria-hidden="true">12</span>
+      <h3>Quando uma regra mudar, veja o impacto</h3>
+      <span class="cmd">/agentes-qa:impacto</span>
+      <p>O agente aponta as histórias, critérios, cenários, bugs e decisões que precisam ser revistos e monta a regressão sugerida.</p>
+      <div class="peca"><b>Peça assim</b><q>A RN-004 mudou de 7 para 5 dias. Analise o impacto.</q></div>
+    </li>
+  </ol>
+  <p>Quando todas as dúvidas de um refinamento são respondidas, o Analista de regras faz o <strong>fechamento do refinamento</strong>: confere se decisões, regras, histórias, glossário e documento do PO estão em dia e diz o que falta.</p>
+
+  <h2 id="subagentes">Sub-agentes e comandos</h2>
+  <p>Cada sub-agente faz um tipo de trabalho. Digite o comando no chat: a partir daí, a conversa fica naquele papel até você chamar outro comando. Use uma conversa para cada sub-agente.</p>
   <div class="tw">
     <table>
       <thead><tr><th scope="col">Sub-agente</th><th scope="col">Para que serve</th></tr></thead>
@@ -54,20 +191,163 @@ code{font:14px/1.4 Consolas,ui-monospace,monospace;background:var(--suave);borde
       </tbody>
     </table>
   </div>
+  <p class="meta">Há também ajudantes internos, que você não chama: eles leem a base inteira, varrem o impacto de uma mudança ou conferem o PDF do PO, a pedido dos sub-agentes.</p>
 
-  <h2>Dicas e boas práticas</h2>
+  <h2 id="tudo">Tudo o que o Analista de regras faz</h2>
+  <p>Comando <code>/agentes-qa:analise-regras</code>. Clique em cada item para ver como pedir.</p>
+  <button type="button" class="abrir" id="abrirTudo">Abrir todos</button>
+
+  <details class="card"><summary>Cadastrar regras</summary><div>
+    <p>Lê o documento, divide em regras RN-XXX, guarda a numeração original do cliente, a página e as funcionalidades, e analisa cada regra nova contra as que já existem. Termos novos viram proposta para o glossário.</p>
+    <div class="peca"><b>Peça assim</b><q>Cadastre as regras do arquivo docs/regras.pdf.</q><q>Cadastre esta regra: o cancelamento é permitido até 7 dias após a compra.</q></div>
+  </div></details>
+  <details class="card"><summary>Alterar uma regra</summary><div>
+    <p>Mostra o que sai, o que entra e o que muda de sentido, cria uma versão nova e guarda a anterior. Toda alteração precisa de fonte: uma decisão de refinamento, uma resposta do PO ou o documento oficial. Depois, cobra a mudança no documento do PO.</p>
+    <div class="peca"><b>Peça assim</b><q>A RN-004 mudou para 5 dias, conforme a decisão D-02 do refinamento de hoje.</q></div>
+  </div></details>
+  <details class="card"><summary>Analisar regras ou histórias</summary><div>
+    <p>Procura ambiguidades, lacunas (status, operações parciais, combinações, perfis, limites), conflitos, possíveis mal-entendidos e problemas de testabilidade, e sugere condições de teste, como valores-limite e tabelas de decisão.</p>
+    <div class="peca"><b>Peça assim</b><q>Analise a RN-004.</q><q>Analise a história HU-12 contra as regras.</q></div>
+  </div></details>
+  <details class="card"><summary>Tirar dúvidas sobre as regras</summary><div>
+    <p>Responde só com o que está na base, citando a regra e a fonte, e procura também pelos sinônimos do glossário. Se a base não responde, diz isso e propõe a dúvida para o PO.</p>
+    <div class="peca"><b>Peça assim</b><q>A regra de cancelamento permite estorno parcial?</q><q>O que diz a 4.2.1 do cliente?</q></div>
+  </div></details>
+  <details class="card"><summary>Revisar a base inteira</summary><div>
+    <p>Varre todas as regras atrás de conflitos, termos fora do glossário, regras sem história, histórias com divergência pendente, regras sem funcionalidade e dúvidas antigas.</p>
+    <div class="peca"><b>Peça assim</b><q>Revise toda a base de regras.</q></div>
+  </div></details>
+  <details class="card"><summary>Registrar refinamentos e o pacote do refinamento</summary><div>
+    <p>Extrai da ata os participantes, as decisões, as pendências e as dúvidas respondidas, e compara cada decisão com as anteriores. Com o pacote (ata e histórias), faz tudo em ordem: refinamento, histórias, critérios de aceite e propostas de alteração de regra.</p>
+    <div class="peca"><b>Peça assim</b><q>Registre o refinamento de hoje: (ata ou anotações).</q><q>Segue o pacote do refinamento: ata + HU-12 e HU-13.</q></div>
+  </div></details>
+  <details class="card"><summary>Guardar histórias e conferir critérios de aceite</summary><div>
+    <p>Guarda a história com os critérios numerados (CA-01, CA-02...), liga a história às regras e confere cada critério: coerente, divergente, sem regra ou não testável. Para critério não testável, sugere uma reescrita verificável.</p>
+    <div class="peca"><b>Peça assim</b><q>Guarde a história HU-12: (descrição e critérios).</q><q>Confira os critérios da HU-12.</q></div>
+  </div></details>
+  <details class="card"><summary>Importar respostas do PO</summary><div>
+    <p>Lê o arquivo exportado pelo PO (ou respostas em texto), confere cada resposta, atualiza dúvidas e regras com a sua confirmação e cria os pedidos de atualização do documento do PO.</p>
+    <div class="peca"><b>Peça assim</b><q>Importe o arquivo respostas-duvidas-em-aberto-2026-12-11.json.</q><q>O PO respondeu a dúvida 4a: sim, vale para pedidos parciais.</q></div>
+  </div></details>
+  <details class="card"><summary>Acompanhar a atualização do documento do PO</summary><div>
+    <p>Recebe o PDF atualizado, confere cada alteração com página e trecho, aponta mudanças não pedidas e conflitos e, quando tudo está certo, troca o PDF antigo pelo novo. Também revisa respostas antigas para achar o que ainda não chegou ao documento.</p>
+    <div class="peca"><b>Peça assim</b><q>Confira o documento atualizado: atualizacoes-de-regras-2026-12-12.json.</q><q>Revise as dúvidas já respondidas e veja o que falta atualizar no documento.</q></div>
+  </div></details>
+  <details class="card"><summary>Classificar por funcionalidade</summary><div>
+    <p>Marca em cada regra as partes do sistema de que ela trata (ex.: Busca, Favoritos), sem nomes repetidos. As dúvidas herdam das regras. No painel, você filtra por uma ou mais funcionalidades.</p>
+    <div class="peca"><b>Peça assim</b><q>Classifique as regras por funcionalidade.</q></div>
+  </div></details>
+  <details class="card"><summary>Montar a pauta e fechar refinamentos</summary><div>
+    <p>Lista as dúvidas abertas por prioridade e por pessoa, para levar à reunião. Quando um refinamento fica sem pendências, confere se está tudo refletido nas regras, histórias, glossário e documento do PO.</p>
+    <div class="peca"><b>Peça assim</b><q>Monte a pauta do próximo refinamento.</q><q>O refinamento de cancelamento está fechado?</q></div>
+  </div></details>
+  <details class="card"><summary>Cuidar do glossário</summary><div>
+    <p>Propõe termos e sinônimos encontrados nos documentos (ex.: "reembolso" é o mesmo que "estorno"). Termo com dois sentidos vira dúvida. Tudo entra com a sua aprovação e aparece na aba "Sobre o projeto".</p>
+    <div class="peca"><b>Peça assim</b><q>Inclua no glossário: "lojista" é o mesmo que "vendedor".</q></div>
+  </div></details>
+
+  <h2 id="outros">O que os outros sub-agentes fazem</h2>
+  <div class="grade">
+    <div class="card"><h3>Revisor de protótipo</h3><p class="meta"><code>/agentes-qa:prototipo</code></p><ul><li>Confere cada tela, elemento a elemento</li><li>Aponta telas que faltam: erro, vazio, carregamento</li><li>Valor que só aparece no protótipo vira dúvida, não regra</li></ul></div>
+    <div class="card"><h3>Gerador de cenários</h3><p class="meta"><code>/agentes-qa:tester</code></p><ul><li>Gherkin em inglês, ou no idioma que você definir</li><li>Tags que ligam cada cenário à regra e ao critério</li><li>Pastas por épico e tabela de cobertura</li></ul></div>
+    <div class="card"><h3>Analista de bugs</h3><p class="meta"><code>/agentes-qa:bugs</code></p><ul><li>Diz se é bug ou problema na regra</li><li>Severidade e prioridade, com o critério</li><li>Busca duplicados e entrega o texto para o board</li></ul></div>
+    <div class="card"><h3>Análise de impacto</h3><p class="meta"><code>/agentes-qa:impacto</code></p><ul><li>O que rever quando uma regra muda</li><li>Cenários a reexecutar, ajustar ou criar</li><li>Fica registrado na própria regra</li></ul></div>
+    <div class="card"><h3>Personalização</h3><p class="meta"><code>/agentes-qa:personalizacao</code></p><ul><li>Cores de fundo, texto e caixas (RGB ou HEX)</li><li>Logo do cliente no painel</li><li>Avisa se a leitura ficar difícil</li></ul></div>
+    <div class="card"><h3>Novo projeto</h3><p class="meta"><code>/agentes-qa:novo-projeto</code></p><ul><li>Cria a estrutura de um projeto novo</li><li>Atualiza projetos antigos sem apagar nada</li><li>Gera este guia</li></ul></div>
+  </div>
+
+  <h2 id="painel">O painel do QA</h2>
+  <p>O <a href="painel-qa.html">painel-qa.html</a> abre com dois cliques, sem internet. Depois de cada gravação, atualize a página (F5).</p>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Aba</th><th scope="col">O que mostra</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Refinamentos</th><td>Decisões, pendências, histórias e achados de cada refinamento e de cada revisão de protótipo.</td></tr>
+      <tr><th scope="row">Regras de negócio</th><td>Cada regra com a versão, a referência do cliente, o histórico de mudanças, as dúvidas, o impacto e o aviso "Aguardando PDF". Filtro por funcionalidade.</td></tr>
+      <tr><th scope="row">Bugs</th><td>Em aberto e concluídos, com a regra e o critério ligados.</td></tr>
+      <tr><th scope="row">Dúvidas em aberto</th><td>Tudo o que espera resposta, por prioridade, e o botão para baixar o HTML do PO. Filtro por funcionalidade.</td></tr>
+      <tr><th scope="row">Atualizações de regras</th><td>O que o PO ainda precisa mudar no documento oficial, com o que faltou na última conferência, e o botão para baixar o HTML do PO.</td></tr>
+      <tr><th scope="row">Sobre o projeto</th><td>Dados do projeto e glossário.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Em qualquer aba, o campo "Filtrar nesta aba" busca por texto, e clicar em um número de regra abre o texto dela.</p>
+
+  <h2 id="po">Trabalhando com o PO</h2>
+  <div class="grade">
+    <div class="card"><h3>Relatório de dúvidas</h3><p>Aba "Dúvidas em aberto". Leva todas as dúvidas abertas, as propostas de alteração e o texto das regras citadas, sem notas internas. O PO filtra, responde, imprime ou salva em PDF e exporta as respostas.</p></div>
+    <div class="card"><h3>Atualizações de regras</h3><p>Aba "Atualizações de regras". Diz ao PO o que mudar em cada documento e quando a mudança está pronta. O PO marca o que fez, anexa o PDF atualizado e exporta.</p></div>
+  </div>
+  <p>Nos dois casos, você recebe um <code>.json</code>, coloca na pasta do projeto e entrega ao Analista de regras.</p>
+
+  <h2 id="arquivos">Arquivos que vão e voltam</h2>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Arquivo</th><th scope="col">Quem gera</th><th scope="col">O que fazer com ele</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">PDFs de regras e atas</th><td>Cliente</td><td>Coloque na pasta do projeto e peça o cadastro ou o registro.</td></tr>
+      <tr><th scope="row"><code>duvidas-po-*.html</code></th><td>Painel (botão)</td><td>Envie ao PO.</td></tr>
+      <tr><th scope="row"><code>respostas-*.json</code></th><td>PO</td><td>Entregue ao Analista de regras para importar.</td></tr>
+      <tr><th scope="row"><code>atualizacoes-po-*.html</code></th><td>Painel (botão)</td><td>Envie ao PO.</td></tr>
+      <tr><th scope="row"><code>atualizacoes-de-regras-*.json</code></th><td>PO, com o PDF dentro</td><td>Entregue ao Analista de regras para conferir.</td></tr>
+      <tr><th scope="row"><code>qa/cenarios/</code></th><td>Gerador de cenários</td><td>Use nos testes ou na automação.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="garantias">O que o agente garante</h2>
+  <ul>
+    <li><strong>Não inventa.</strong> Prazos, valores e regras que faltam viram perguntas, nunca suposições.</li>
+    <li><strong>Mostra a fonte.</strong> Toda regra, decisão e resposta cita de onde veio: documento, página, refinamento ou resposta do PO.</li>
+    <li><strong>Pede confirmação.</strong> Mostra o que vai gravar antes de gravar.</li>
+    <li><strong>Guarda o histórico.</strong> Versões anteriores das regras, PDFs antigos e cópias dos dados ficam em <code>qa/historico/</code>.</li>
+    <li><strong>Separa os projetos.</strong> Nada deste projeto aparece em outro.</li>
+    <li><strong>Não muda regra por causa de história.</strong> Divergência entre história e regra vira dúvida, até o PO decidir.</li>
+  </ul>
+
+  <h2 id="aprende">O agente aprende com você</h2>
+  <p>Quando você corrige o agente, ou ele percebe um padrão útil, ele propõe uma lição ou um ajuste, com um exemplo do que pode dar errado sem ela.</p>
+  <ul>
+    <li><strong>Só deste projeto:</strong> com a sua aprovação, ele grava em <code>qa/agente-projeto.md</code>. Ex.: "cenários em português".</li>
+    <li><strong>Para todos os projetos:</strong> ele entrega um texto pronto para levar a quem mantém o agente. Nada de um cliente vai para outro.</li>
+  </ul>
+
+  <h2 id="dicas">Dicas e boas práticas</h2>
   <ul>
     <li><strong>Use uma conversa para cada sub-agente.</strong> Ele mantém o mesmo papel até você chamar outro comando.</li>
     <li><strong>Comece pelas regras.</strong> Cadastre todas antes do primeiro refinamento, porque os outros sub-agentes dependem delas.</li>
     <li><strong>Envie a fonte.</strong> Documento, página, ata ou print. Assim cada regra mostra de onde veio.</li>
-    <li><strong>Cite o número.</strong> "Analise a RN-004" ou "Confira a HU-12" evita engano sobre o que analisar.</li>
-    <li><strong>Leia antes de confirmar.</strong> O agente mostra o que vai gravar; esse é o momento de corrigir.</li>
-    <li><strong>Envie as dúvidas ao PO pelo painel.</strong> Na aba "Dúvidas em aberto", clique em "Baixar HTML para o PO". Depois, entregue as respostas ao Analista de regras.</li>
-    <li><strong>Cobre a mudança no documento.</strong> Depois das respostas, baixe o HTML da aba "Atualizações de regras". O PO altera o documento e devolve o PDF, e o Analista de regras confere.</li>
+    <li><strong>Cite o número.</strong> "Analise a RN-004" ou "Confira a HU-12" evita engano.</li>
+    <li><strong>Leia antes de confirmar.</strong> Esse é o momento de corrigir.</li>
+    <li><strong>Feche o ciclo com o PO.</strong> Depois das respostas, cobre a mudança no documento oficial pela aba "Atualizações de regras".</li>
     <li><strong>Não edite os arquivos à mão.</strong> Peça a mudança ao agente, que confere os dados e guarda uma cópia anterior.</li>
-    <li><strong>Atualize a página do painel (F5)</strong> depois de cada gravação. Se mover o painel, leve a pasta <code>qa</code> junto.</li>
+    <li><strong>Leve a pasta <code>qa</code> junto</strong> se mover o painel.</li>
     <li><strong>Mantenha o projeto em dia.</strong> Se o agente avisar que a estrutura está desatualizada, digite <code>/agentes-qa:novo-projeto</code>.</li>
+    <li><strong>Dados reais de cliente:</strong> confira a política de IA da empresa e, se preciso, troque nomes e valores.</li>
   </ul>
+
+  <h2 id="pedidos">Pedidos prontos</h2>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Quero</th><th scope="col">Comando e pedido</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Cadastrar regras</th><td><code>/agentes-qa:analise-regras</code> "Cadastre as regras do arquivo docs/regras.pdf."</td></tr>
+      <tr><th scope="row">Achar problemas nas regras</th><td><code>/agentes-qa:analise-regras</code> "Revise toda a base de regras."</td></tr>
+      <tr><th scope="row">Saber o que uma regra diz</th><td><code>/agentes-qa:analise-regras</code> "O que acontece se o cliente cancelar depois do envio?"</td></tr>
+      <tr><th scope="row">Importar respostas do PO</th><td><code>/agentes-qa:analise-regras</code> "Importe o arquivo respostas-(...).json."</td></tr>
+      <tr><th scope="row">Conferir o PDF do PO</th><td><code>/agentes-qa:analise-regras</code> "Confira o documento atualizado: atualizacoes-de-regras-(...).json."</td></tr>
+      <tr><th scope="row">Registrar um refinamento</th><td><code>/agentes-qa:analise-regras</code> "Segue o pacote do refinamento: ata + HU-12."</td></tr>
+      <tr><th scope="row">Preparar a reunião</th><td><code>/agentes-qa:analise-regras</code> "Monte a pauta do próximo refinamento."</td></tr>
+      <tr><th scope="row">Revisar telas</th><td><code>/agentes-qa:prototipo</code> "Confira estes prints contra a HU-12."</td></tr>
+      <tr><th scope="row">Criar testes</th><td><code>/agentes-qa:tester</code> "Gere os cenários da HU-12."</td></tr>
+      <tr><th scope="row">Registrar um bug</th><td><code>/agentes-qa:bugs</code> "Achei um bug: (descrição e print)."</td></tr>
+      <tr><th scope="row">Ver o impacto de uma mudança</th><td><code>/agentes-qa:impacto</code> "A RN-004 mudou. Analise o impacto."</td></tr>
+      <tr><th scope="row">Mudar a cara do painel</th><td><code>/agentes-qa:personalizacao</code> "Fundo #1E1E1E e o logo logo-cliente.png."</td></tr>
+    </tbody>
+  </table></div>
 </main>
+<script>
+(function(){
+  var b = document.getElementById("abrirTudo"), ds = [].slice.call(document.querySelectorAll("details"));
+  function todos(abrir){ ds.forEach(function(d){ d.open = abrir; }); b.textContent = abrir ? "Fechar todos" : "Abrir todos"; }
+  b.addEventListener("click", function(){ todos(!ds.every(function(d){ return d.open; })); });
+  window.addEventListener("beforeprint", function(){ todos(true); });
+})();
+</script>
 </body>
 </html>

@@ -267,6 +267,7 @@ function iniciar() {
     const D = carregar();
     if (sincronizar(D)) salvar(D);
     console.log(`Painel ${montarPainel(D)}: ${PAINEL}`);
+    atualizarGuia();
     console.log(contagem(D));
     avisarSemFuncionalidade(D);
   });
@@ -553,23 +554,37 @@ function personalizar() {
 }
 
 // ---------- documento-guia ----------
-function guia() {
-  exigirProjeto();
-  const arq = path.join(RAIZ, 'guia-qa.html'), pasta = path.join(PLUGIN, 'skills');
+function montarGuia() {
+  const pasta = path.join(PLUGIN, 'skills');
   const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const ags = fs.readdirSync(pasta).sort((a, b) => (b === 'analise-regras') - (a === 'analise-regras') || a.localeCompare(b)).flatMap((s) => {
     const f = path.join(pasta, s, 'SKILL.md');
     const m = fs.existsSync(f) && fs.readFileSync(f, 'utf8').match(/^> Sub-agente: *(.+?) *\| *(.+?)\s*$/m);
     return m ? [`        <tr><th scope="row">${esc(m[1])}<br><code>/agentes-qa:${esc(s)}</code></th><td>${esc(m[2])}</td></tr>`] : [];
   });
-  const html = fs.readFileSync(path.join(MODELOS, 'guia.html'), 'utf8').split('%%SUBAGENTES%%').join(ags.join('\n')).split('%%PROJETO%%').join(esc(nomeProjeto()));
+  return { n: ags.length, html: fs.readFileSync(path.join(MODELOS, 'guia.html'), 'utf8').split('%%SUBAGENTES%%').join(ags.join('\n')).split('%%PROJETO%%').join(esc(nomeProjeto())) };
+}
+// No iniciar: só refaz um guia que este plugin criou e que ficou desatualizado. Projeto sem guia continua sem.
+function atualizarGuia() {
+  const arq = path.join(RAIZ, 'guia-qa.html');
+  if (!fs.existsSync(arq)) return;
+  const antes = fs.readFileSync(arq, 'utf8');
+  if (!antes.includes('name="agentes-qa-guia"')) return;
+  const { html } = montarGuia();
+  if (antes === html) return;
+  gravarAtomico(arq, html);
+  console.log(`Guia atualizado: ${arq}`);
+}
+function guia() {
+  exigirProjeto();
+  const arq = path.join(RAIZ, 'guia-qa.html'), { n, html } = montarGuia();
   const antes = fs.existsSync(arq) ? fs.readFileSync(arq, 'utf8') : null;
   if (antes === html) return console.log('Guia em dia: guia-qa.html');
   if (antes !== null && !antes.includes('name="agentes-qa-guia"')) falhar('Já existe um guia-qa.html na raiz que não foi criado por este plugin. Ele não foi alterado.');
   const acao = antes === null ? 'criado' : 'atualizado';
   if (SIMULAR) return console.log(`SIMULAÇÃO (nada gravado): guia-qa.html seria ${acao}.`);
   gravarAtomico(arq, html);
-  console.log(`Guia ${acao}: ${arq} (${ags.length} sub-agentes)`);
+  console.log(`Guia ${acao}: ${arq} (${n} sub-agentes)`);
 }
 
 // ---------- migração dos .md antigos (molde v7 e anteriores) ----------

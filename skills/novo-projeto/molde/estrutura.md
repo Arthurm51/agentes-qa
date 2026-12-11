@@ -30,5 +30,5 @@ Tipos:
 - gerado: criado com o formato descrito na skill novo-projeto.
 - arquivo: copiado da origem só se estiver ausente. Se já existir, nunca é comparado, alterado nem sobrescrito (o conteúdo é do projeto).
 - painel: criado só pelo script `comum/painel.mjs`, nunca à mão. O `painel-qa.html` pode ser atualizado pelo script; o `qa/dados.js` nunca é recriado se já existir.
-- guia: criado e atualizado só pelo script, nunca à mão.
+- guia: criado e atualizado só pelo script, nunca à mão. O `iniciar` (primeira ação de todo comando) refaz um guia já existente quando o modelo muda.
 - livre: criado durante o trabalho; não é criado pelo novo-projeto e a ausência não é pendência. No modo ATUALIZAR, os `.feature` soltos em `qa/cenarios/` são propostos para a pasta do épico.

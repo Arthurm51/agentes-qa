@@ -53,7 +53,7 @@ Ao criar um projeto novo, o `/agentes-qa:novo-projeto` mostra, depois do resumo:
 1. Abra (ou crie) a pasta do projeto no Claude Code. **Não** abra a pasta do plugin.
 2. Digite `/agentes-qa:novo-projeto` (ou "prepare este projeto para QA").
 3. Responda no modal (nome, domínio, atores, glossário, histórias e protótipos). Cada pergunta explica o que é e dá um exemplo; use "Outro" para digitar. "Ainda não sei" vira `[a preencher]`, e o modal volta ao chamar o comando de novo.
-4. Confira a prévia e confirme no modal. A skill cria `CLAUDE.md` (ou acrescenta uma seção, se já existir) e a pasta `qa/` (molde v11: histórias, cenários, glossário e o painel), gera o `guia-qa.html` na raiz (como o agente funciona, tabela de sub-agentes e boas práticas) e mostra as boas-vindas.
+4. Confira a prévia e confirme no modal. A skill cria `CLAUDE.md` (ou acrescenta uma seção, se já existir) e a pasta `qa/` (molde v11: histórias, cenários, glossário e o painel), gera o `guia-qa.html` na raiz (passo a passo, tudo o que cada sub-agente faz com pedidos prontos, painel, trabalho com o PO e boas práticas; todo comando o mantém atualizado) e mostra as boas-vindas.
 
 ## Atualizar projeto existente
 Quando o molde mudar (a versão fica em `skills/novo-projeto/molde/VERSAO.md`), o agente avisa que o projeto está desatualizado.
